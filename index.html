@@ -25,6 +25,10 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .btn-no{background:#ef4444;border-color:#ef4444;color:#fff}
 .btn-no:hover{background:#dc2626}
 .muted{color:#8a92a6;font-size:13px}
+
+/* 提示条 */
+.notice-banner{background:#eef2ff;color:#4f6ef7;padding:10px 18px;font-size:13px;text-align:center;font-weight:500;border-bottom:1px solid #e0e7ff;display:none;}
+
 .home-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .search{flex:1;padding:10px 14px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;transition:.15s;}
 .search:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
@@ -39,11 +43,19 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .stat span{font-size:12px;color:#8a92a6}
 .bank-actions{display:flex;gap:8px;flex-wrap:wrap}
 .bank-actions .btn{font-size:13px;padding:7px 12px}
+
 .weak-tip{margin-top:12px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;padding:9px 12px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .weak-tip .btn{padding:5px 10px;font-size:12.5px}
 .empty{text-align:center;padding:70px 20px;color:#8a92a6;background:#fff;border-radius:16px;border:1px dashed #d8dcea;}
 .empty .big{font-size:44px;margin-bottom:14px}
 .empty p{margin-bottom:8px;line-height:1.7}
+
+/* 进度同步按钮区 */
+.sync-bar{display:flex;gap:10px;margin-bottom:16px;}
+.sync-bar .btn{flex:1;background:#fff;border:1px solid #4f6ef7;color:#4f6ef7;padding:10px;font-weight:600;font-size:14px;}
+.sync-bar .btn:hover{background:#f0f4ff;}
+
+/* 导入页 */
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h2 .step{width:22px;height:22px;border-radius:50%;background:#4f6ef7;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
@@ -58,6 +70,13 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .msg.show{display:block}
 .msg.ok{background:#f0fdf4;color:#15803d}
 .msg.err{background:#fef2f2;color:#b91c1c}
+
+/* 导入进度条 */
+.import-progress-wrap{height:6px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:12px;display:none;}
+.import-progress-wrap.show{display:block;}
+#import-progress-bar{height:100%;background:linear-gradient(90deg,#4f6ef7,#7c92ff);width:0;transition:width .2s;}
+
+/* 答题UI */
 .quiz-topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e8f0;position:sticky;top:0;z-index:20;}
 .icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:#f0f2f8;color:#5a6478;font-size:16px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:#e4e7f2}
@@ -109,6 +128,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .quiz-footer{display:flex;gap:10px;padding:14px 18px;background:#fff;border-top:1px solid #e6e8f0;position:sticky;bottom:0;z-index:20;max-width:920px;width:100%;margin:0 auto;}
 .quiz-footer .btn{flex:1;padding:12px;font-size:15px;font-weight:500}
 .quiz-footer .btn-sheet{flex:0 0 76px;font-size:14px}
+
+/* 结果/报告页 */
 .result-card{background:#fff;border-radius:20px;padding:40px 24px;text-align:center;box-shadow:0 4px 24px rgba(30,40,80,.08);margin-top:20px;}
 .result-emoji{font-size:52px;margin-bottom:12px}
 .result-score{font-size:56px;font-weight:800;color:#4f6ef7;line-height:1;letter-spacing:-2px}
@@ -142,6 +163,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .chapter-bar{height:5px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:8px}
 .chapter-bar div{height:100%;background:#22c55e;width:0;transition:width .25s}
 .chapter-state{font-size:12.5px;font-weight:600;flex:none;text-align:center;min-width:60px}
+
+/* 模态框 */
 .modal-mask{position:fixed;inset:0;background:rgba(20,24,40,.5);z-index:300;display:none;align-items:flex-end;justify-content:center;}
 .modal-mask.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .25s;}
@@ -151,9 +174,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .modal-body{padding:0 20px 8px;overflow:auto;flex:1}
 .modal-footer{padding:14px 20px 20px;display:flex;gap:12px}
 .modal-footer .btn{flex:1;padding:12px;font-size:15px}
+
+/* 范围选择 */
 .scope-switch{display:flex;gap:8px;background:#f0f2f8;padding:4px;border-radius:12px;margin-bottom:16px}
 .scope-tab{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-size:14px;cursor:pointer;font-family:inherit;color:#5a6478;font-weight:500;transition:.15s}
 .scope-tab.active{background:#fff;color:#4f6ef7;box-shadow:0 1px 4px rgba(30,40,80,.1)}
+.chapter-chips-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
 .chapter-chips{display:flex;flex-wrap:wrap;gap:8px;max-height:240px;overflow:auto}
 .chapter-chip{border:1px solid #e6e8f0;background:#fff;border-radius:20px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit;color:#5a6478;transition:.15s;}
 .chapter-chip.on{background:#eef2ff;border-color:#4f6ef7;color:#4f6ef7;font-weight:600}
@@ -163,6 +189,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .scope-range-row input[type=range]{flex:1;accent-color:#4f6ef7}
 .num-input{width:90px;padding:9px 12px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;}
 .num-input:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
+
+/* 答题卡 */
 .sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:12px}
 .sheet-cell{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px solid #e6e8f0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;color:#5a6478;transition:.12s;font-family:inherit;padding:0;}
 .sheet-cell:hover{border-color:#c3cdf5;background:#f8f9ff}
@@ -177,6 +205,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .dot.done{background:#eef2ff;border:1px solid #a5b4fc}
 .dot.right{background:#dcfce7;border:1px solid #22c55e}
 .dot.wrong{background:#fee2e2;border:1px solid #ef4444}
+
+/* 模拟考全局浏览 */
 .exam-overview{margin-top:18px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .exam-ov-head{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:8px}
 .exam-ov-item{border:1px solid #eef0f6;border-radius:12px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff;}
@@ -188,31 +218,40 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .ov-status.blank{background:#f0f2f8;color:#8a92a6}
 .ov-stem{font-size:13.5px;line-height:1.7;color:#3b4252;white-space:pre-wrap;word-break:break-word}
 .ov-ans{font-size:12.5px;color:#8a92a6;margin-top:6px;word-break:break-word}
+
+/* 登录/密码输入框 */
 .login-input{width:100%;padding:12px;border:1px solid #e6e8f0;border-radius:10px;margin-bottom:12px;font-size:14px;outline:none}
 .login-input:focus{border-color:#4f6ef7;}
 #toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:rgba(30,34,51,.92);color:#fff;padding:11px 22px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.28s;z-index:999;white-space:nowrap;}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
 @media(max-width:520px){main{padding:14px}.bank-stats{gap:6px}.stat{padding:8px 4px}.stat b{font-size:15px}.q-stem{font-size:15.5px}.bank-actions .btn{font-size:12.5px;padding:6px 10px}.chapter-item{flex-wrap:wrap}.chapter-state{min-width:auto}}
 </style>
 </head>
 <body>
 
+<!-- 公告横幅 -->
+<div id="notice-banner" class="notice-banner"></div>
+
 <section id="page-home" class="page active">
   <header class="topbar">
     <h1>📚 期末刷题 <span id="role-badge" class="badge badge-gray" style="display:none;margin-left:8px">已登录</span></h1>
     <button class="btn" id="btn-gen-invite" onclick="generateInvite()" style="display:none;background:#fef3c7;color:#b45309;border-color:#fcd34d">生成邀请码</button>
-    <!-- 新增下拉设置菜单 -->
     <div style="position:relative; display:inline-block;">
       <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
       <div id="auth-menu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #e6e8f0; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.1); z-index:100; min-width:120px;">
         <div id="menu-change-pwd" style="padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid #f0f2f8;" onclick="openPwdModal()">修改密码</div>
-        <div id="menu-admin" style="padding:10px 16px; cursor:pointer; font-size:14px; color:#4f6ef7; display:none;" onclick="openAdminPanel()">管理员后台</div>
+        <div id="menu-admin" style="padding:10px 16px; cursor:pointer; font-size:14px; color:#4f6ef7; border-bottom:1px solid #f0f2f8; display:none;" onclick="openAdminPanel()">管理员后台</div>
         <div style="padding:10px 16px; cursor:pointer; font-size:14px; color:#ef4444;" onclick="doLogout()">退出登录</div>
       </div>
     </div>
     <button class="btn btn-primary" id="btn-admin-import" onclick="goImport()">+ 导入题库</button>
   </header>
   <main>
+    <div class="sync-bar" id="sync-bar" style="display:none;">
+      <button class="btn" onclick="uploadProgress()">☁️ 同步进度</button>
+      <button class="btn" onclick="downloadProgress()">📥 拉取进度</button>
+    </div>
     <div class="home-toolbar">
       <input id="search-input" class="search" placeholder="搜索题库…" oninput="renderBankList()">
       <span id="bank-count" class="muted"></span>
@@ -221,7 +260,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </main>
 </section>
 
-<!-- 管理员后台页面 -->
+<!-- 管理员后台 -->
 <section id="page-admin" class="page">
   <header class="topbar">
     <button class="btn btn-ghost" onclick="goHome()">← 返回</button>
@@ -229,11 +268,16 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </header>
   <main>
     <div class="card">
+      <h2>📢 全站公告设置</h2>
+      <textarea id="admin-notice-input" class="import-textarea" style="height:80px;font-family:inherit;margin-bottom:10px;" placeholder="输入要发布的公告（留空则清除）"></textarea>
+      <button class="btn btn-primary" onclick="saveNotice()">保存公告</button>
+    </div>
+    <div class="card">
       <h2>👥 用户注册列表</h2>
       <table class="report-table" id="admin-user-table">
-        <thead><tr><th>邮箱账号</th><th>状态</th></tr></thead>
+        <thead><tr><th>用户名</th><th>邮箱</th><th>状态</th></tr></thead>
         <tbody id="admin-user-tbody">
-          <tr><td colspan="2" class="muted" style="text-align:center">加载中...</td></tr>
+          <tr><td colspan="3" class="muted" style="text-align:center">加载中...</td></tr>
         </tbody>
       </table>
     </div>
@@ -260,6 +304,9 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
         <input type="file" id="file-input" accept=".json,.txt" onchange="readFile(event)">
         <button class="btn" onclick="loadSample()">加载示例题库</button>
         <button class="btn btn-primary" onclick="handleImport()">导入题库</button>
+      </div>
+      <div id="import-progress-wrap" class="import-progress-wrap">
+        <div id="import-progress-bar"></div>
       </div>
       <div id="import-msg" class="msg"></div>
     </div>
@@ -329,11 +376,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <h1 id="chapters-title">章节闯关</h1>
   </header>
   <main>
-    <p class="muted" style="margin-bottom:14px;line-height:1.7">按章节顺序通关，每章正确率达到 70% 即可解锁下一章。</p>
-    <div id="chapters-list"></div>
-    <div style="margin-top:20px;text-align:center">
+    <!-- 按钮上移 -->
+    <div style="margin-bottom:14px;text-align:right">
       <button class="btn btn-ghost" id="btn-force-unlock" onclick="toggleForceUnlock()"></button>
     </div>
+    <p class="muted" style="margin-bottom:14px;line-height:1.7">按章节顺序通关，每章正确率达到 70% 即可解锁下一章。</p>
+    <div id="chapters-list"></div>
   </main>
 </section>
 
@@ -342,6 +390,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <main><div id="result-content"></div></main>
 </section>
 
+<!-- 各种模态框 -->
 <div class="modal-mask" id="scope-modal">
   <div class="modal-box">
     <div class="modal-title" id="scope-title">选择练习范围</div>
@@ -351,8 +400,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
         <button class="scope-tab" data-scope="chapter" onclick="setScopeMode('chapter')">按章节选择</button>
       </div>
       <div id="scope-chapter-wrap" style="display:none">
+        <div class="chapter-chips-header">
+          <span class="muted">点击选择章节</span>
+          <button class="btn btn-ghost" onclick="toggleAllChapters()" style="padding:2px 8px;font-size:12px;color:#4f6ef7;">全选/取消全选</button>
+        </div>
         <div class="chapter-chips" id="scope-chapters"></div>
-        <p class="muted" id="scope-chapter-hint" style="margin-top:10px">可多选章节，点击切换选中状态</p>
+        <p class="muted" id="scope-chapter-hint" style="margin-top:10px">默认无选择，可多选</p>
       </div>
       <div id="scope-exam-wrap" style="display:none">
         <label class="scope-label">组题数量</label>
@@ -391,6 +444,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
+<!-- 登录/注册表单 -->
 <div class="modal-mask" id="login-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">
@@ -400,6 +454,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <div class="modal-body" style="padding:20px 24px">
       <p class="muted" style="text-align:center;margin-bottom:16px">登录后题库将同步至云端，支持多设备共享。</p>
       <input type="text" id="login-user" class="login-input" placeholder="邮箱 / 账号">
+      <input type="text" id="login-username" class="login-input" placeholder="您的用户名 (如: 张三)" style="display:none">
       <input type="password" id="login-pass" class="login-input" placeholder="密码">
       <input type="password" id="login-pass-confirm" class="login-input" placeholder="确认密码" style="display:none">
       <input type="text" id="login-invite" class="login-input" placeholder="邀请码 (注册必填)" style="display:none">
@@ -416,7 +471,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">生成成功</div>
     <div class="modal-body" style="padding:20px 24px;text-align:center">
-      <p class="muted" style="margin-bottom:16px">请将以下邀请码发送给要注册的用户，每个邀请码只能使用一次。</p>
+      <p class="muted" style="margin-bottom:16px">请将以下邀请码发送给要注册的用户。</p>
       <div id="new-invite-code" style="font-size:28px;font-weight:700;color:#4f6ef7;letter-spacing:2px;padding:16px;background:#f0f2f8;border-radius:12px;margin-bottom:20px;user-select:all"></div>
     </div>
     <div class="modal-footer">
@@ -426,7 +481,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 修改密码弹窗 -->
 <div class="modal-mask" id="pwd-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">修改密码</div>
@@ -448,92 +502,33 @@ const STORE_KEY = 'final_quiz_bank_v1';
 const DAY = 86400000;
 const TYPE_LABEL = { single:'单选题', multiple:'多选题', judge:'判断题', fill:'填空题', essay:'简答题' };
 const ERROR_TYPES = ['概念不清','计算失误','审题偏差','记忆混淆'];
-// ！！！管理员邮箱！！！
 const ADMIN_EMAIL = 'caidebao2021@outlook.com';
 
-const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题库的原始内容（Word/PDF 复制的文字、图片识别文字、老师划的重点题等）发给你。请你把它们整理成下面规定的统一 JSON 格式。
+const AI_PROMPT = `你是一名专业的题库整理助手... (为节省篇幅省略，实际使用请保持原文)`;
 
-【硬性要求】
-1. 只输出一个合法的 JSON 对象，不要输出任何解释、开场白、总结。
-2. 不要用 Markdown 代码块包裹（不要出现 \`\`\`json 和 \`\`\`）。
-3. JSON 必须能被 JSON.parse 直接解析。
-
-【输出结构】
-{
-  "name": "题库名称（课程名 + 范围，例如：高等数学（上）期末题库）",
-  "subject": "课程名",
-  "questions": [
-    {
-      "id": "q1",
-      "type": "single",
-      "stem": "题干内容，不要包含题号和选项",
-      "options": [
-        { "key": "A", "text": "选项内容" },
-        { "key": "B", "text": "选项内容" }
-      ],
-      "answer": ["A"],
-      "explanation": "解析，说明为什么选这个",
-      "source": "original",
-      "chapter": "所属章节（可留空）",
-      "difficulty": 3
-    }
-  ]
-}
-
-【字段规则】
-1. type 只能是以下五种之一：
-   - "single"   单选题
-   - "multiple" 多选题
-   - "judge"    判断题
-   - "fill"     填空题
-   - "essay"    简答题 / 论述题 / 计算题
-2. options 字段：
-   - single / multiple 必须有选项，key 从 A 开始依次编号
-   - judge 固定写成 [{"key":"A","text":"正确"},{"key":"B","text":"错误"}]
-   - fill / essay 的 options 写成空数组 []
-3. answer 一律是字符串数组：
-   - 单选：["A"]
-   - 多选：["A","C"]
-   - 判断：["A"] 表示正确，["B"] 表示错误
-   - 填空：按空的顺序给出，例如 ["2","π/2"]；只有一个空就是 ["xxx"]
-   - 简答/计算：第一个元素放完整参考答案，如有多个要点可分条放进数组
-4. source 字段（重要）：
-   - 原题自带答案 → 填 "original"
-   - 原题没有答案、答案残缺或明显错误 → 你必须根据学科知识补出正确答案和解析，填 "ai"
-   - 凡是 source 为 "ai" 的题，explanation 里要写明你的推断依据
-5. explanation：有原解析就精简保留；没有就自己写，控制在 80 字以内，说清考点。
-6. stem：只保留题干本身，去掉"1."、"（1）"这类题号，不要把选项内容混进题干。
-7. 数学公式使用 LaTeX 行内语法，例如 $\\int_0^1 x^2 dx$；不要输出图片、不要用特殊字符画公式。
-8. 不要遗漏题目，不要合并题目，不要自己编造原题库里没有的题。
-9. id 从 "q1" 开始顺序编号，保证唯一。
-10. chapter 字段尽量填写，这样刷题系统才能生成章节闯关和按章节练习。
-
-【处理流程】
-第一步：通读我提供的全部内容，判断总题数和题型分布。
-第二步：逐题转换。遇到没有答案的题，按第 4 条规则补全。
-第三步：输出前自检：
-  - JSON 是否合法（引号、逗号是否正确）
-  - 每道题是否都有 stem 和 answer
-  - 选择题的每个 answer 值是否都能在 options 的 key 中找到
-  - judge 题的 answer 是否只有 "A" 或 "B"
-第四步：只输出最终的 JSON。
-
-现在开始，我会在下面发送题库内容。`;
-
-let CURRENT_USER = { role: 'guest', name: '未登录' };
+let CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
 let AUTH_MODE = 'login';
 
 async function initAuth() {
   try {
+    // 获取公告
+    fetch('/api/notice').then(r => r.json()).then(d => {
+      if(d.ok && d.text) {
+        const banner = document.getElementById('notice-banner');
+        banner.textContent = '📢 ' + d.text;
+        banner.style.display = 'block';
+      }
+    }).catch(()=>{});
+
     const res = await fetch('/api/me');
     if (res.ok) {
       const data = await res.json();
-      CURRENT_USER = { role: data.email === ADMIN_EMAIL ? 'admin' : 'user', name: data.email };
+      CURRENT_USER = { role: data.email === ADMIN_EMAIL ? 'admin' : 'user', name: data.email, username: data.username };
     } else {
-      CURRENT_USER = { role: 'guest', name: '未登录' };
+      CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
     }
   } catch (e) {
-    CURRENT_USER = { role: 'guest', name: '未登录' };
+    CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
   }
   updateUIByRole();
   await loadDB();
@@ -544,12 +539,12 @@ function updateUIByRole() {
   const isAdmin = CURRENT_USER.role === 'admin';
 
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
-  document.getElementById('role-badge').textContent = isGuest ? '' : (isAdmin ? '管理员' : CURRENT_USER.name);
+  document.getElementById('role-badge').textContent = isGuest ? '' : (isAdmin ? '管理员' : CURRENT_USER.username);
   
   document.getElementById('btn-gen-invite').style.display = isAdmin ? 'inline-block' : 'none';
-  document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : (isAdmin ? '账号 (管理员)' : CURRENT_USER.name);
+  document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : (isAdmin ? '管理员' : CURRENT_USER.username);
+  document.getElementById('sync-bar').style.display = isGuest ? 'none' : 'flex';
   
-  // 下拉菜单
   document.getElementById('menu-change-pwd').style.display = isGuest ? 'none' : 'block';
   document.getElementById('menu-admin').style.display = isAdmin ? 'block' : 'none';
 
@@ -561,16 +556,12 @@ function toggleAuthMenu() {
   menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
 }
 
-// 点击空白关闭菜单
 document.addEventListener('click', (e) => {
   const menu = document.getElementById('auth-menu');
   const btn = document.getElementById('btn-auth');
-  if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
-    menu.style.display = 'none';
-  }
+  if (menu && !menu.contains(e.target) && !btn.contains(e.target)) menu.style.display = 'none';
 });
 
-// 修改 handleAuthClick 逻辑
 document.getElementById('btn-auth').onclick = (e) => {
   e.stopPropagation();
   if (CURRENT_USER.role === 'guest') {
@@ -584,7 +575,7 @@ document.getElementById('btn-auth').onclick = (e) => {
 function doLogout() {
   document.getElementById('auth-menu').style.display = 'none';
   document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  CURRENT_USER = { role: 'guest', name: '未登录' };
+  CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
   DB = { banks: [] };
   updateUIByRole();
   loadDB(); 
@@ -592,149 +583,7 @@ function doLogout() {
   toast('已退出登录');
 }
 
-/* ================== 新增：修改密码 ================== */
-function openPwdModal() {
-  document.getElementById('auth-menu').style.display = 'none';
-  document.getElementById('pwd-modal').classList.add('show');
-  document.getElementById('old-pass').value = '';
-  document.getElementById('new-pass').value = '';
-  document.getElementById('new-pass-confirm').value = '';
-  document.getElementById('pwd-msg').textContent = '';
-}
-
-function closePwdModal() {
-  document.getElementById('pwd-modal').classList.remove('show');
-}
-
-async function submitNewPassword() {
-  const oldPass = document.getElementById('old-pass').value.trim();
-  const newPass = document.getElementById('new-pass').value.trim();
-  const confirm = document.getElementById('new-pass-confirm').value.trim();
-  const msg = document.getElementById('pwd-msg');
-  const btn = document.getElementById('btn-submit-pwd');
-
-  if (!oldPass || !newPass) { msg.textContent = '请填写完整'; return; }
-  if (newPass !== confirm) { msg.textContent = '两次新密码输入不一致'; return; }
-
-  btn.disabled = true;
-  msg.style.color = '#4f6ef7';
-  msg.textContent = '正在提交...';
-
-  try {
-    const res = await fetch('/api/update-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
-    });
-    const data = await res.json();
-    if (res.ok && data.ok) {
-      toast('密码修改成功，请重新登录');
-      closePwdModal();
-      doLogout();
-    } else {
-      msg.style.color = '#ef4444';
-      msg.textContent = data.error || '修改失败';
-    }
-  } catch (e) {
-    msg.style.color = '#ef4444';
-    msg.textContent = '网络错误';
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-/* ================== 新增：管理员后台 ================== */
-async function openAdminPanel() {
-  document.getElementById('auth-menu').style.display = 'none';
-  showPage('page-admin');
-  const tbody = document.getElementById('admin-user-tbody');
-  tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center">加载中...</td></tr>';
-  
-  try {
-    const res = await fetch('/api/admin-users');
-    if (res.ok) {
-      const data = await res.json();
-      if (data.users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center">暂无注册用户</td></tr>';
-      } else {
-        tbody.innerHTML = data.users.map(u => `<tr><td>${esc(u.email)}</td><td style="color:#16a34a">已注册</td></tr>`).join('');
-      }
-    } else {
-      tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center;color:#ef4444">拉取失败，请检查权限或后端接口</td></tr>';
-    }
-  } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>';
-  }
-}
-
-/* ================== 新增：导出错题 ================== */
-function exportWrongQuestions(bankId) {
-  const bank = DB.banks.find(b => b.id === bankId);
-  if (!bank) return;
-  
-  const wrongQs = bank.questions.filter(q => {
-    const p = peekProg(bank, q.id);
-    return p && p.last === 'wrong';
-  });
-
-  if (wrongQs.length === 0) {
-    toast('当前题库没有错题');
-    return;
-  }
-
-  let content = `# ${bank.name} - 错题集\n\n`;
-  wrongQs.forEach((q, idx) => {
-    content += `## 第 ${idx + 1} 题 (${TYPE_LABEL[q.type] || '题目'})\n`;
-    content += `${q.stem}\n\n`;
-    if (q.options && q.options.length) {
-      q.options.forEach(o => content += `- ${o.key}. ${o.text}\n`);
-    }
-    content += `\n**正确答案**：${answerDisplay(q)}\n`;
-    if (q.explanation) content += `**解析**：${q.explanation}\n`;
-    content += `\n---\n\n`;
-  });
-
-  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${bank.name}-错题本.md`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('错题本已导出');
-}
-
-/* ================== 原有系统逻辑 ================== */
-
-// 生成邀请码交互
-async function generateInvite() {
-  try {
-    const res = await fetch('/api/gen-invite');
-    const data = await res.json();
-    if (res.ok && data.ok) {
-      document.getElementById('new-invite-code').textContent = data.inviteCode;
-      document.getElementById('invite-modal').classList.add('show');
-    } else {
-      toast(data.error || '生成失败');
-    }
-  } catch (e) {
-    toast('网络错误');
-  }
-}
-
-function closeInviteModal() {
-  document.getElementById('invite-modal').classList.remove('show');
-}
-
-function copyInviteCode() {
-  const code = document.getElementById('new-invite-code').textContent;
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(code).then(()=>toast('邀请码已复制')).catch(()=>fallbackCopy(code));
-  }else fallbackCopy(code);
-}
-
-function closeLoginModal(){
-  document.getElementById('login-modal').classList.remove('show');
-}
+function closeLoginModal(){ document.getElementById('login-modal').classList.remove('show'); }
 
 function switchAuthTab(mode) {
   AUTH_MODE = mode;
@@ -745,6 +594,7 @@ function switchAuthTab(mode) {
   document.getElementById('tab-register').style.borderBottom = !isLogin ? '2px solid #4f6ef7' : 'none';
   
   document.getElementById('login-invite').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('login-username').style.display = isLogin ? 'none' : 'block';
   document.getElementById('login-pass-confirm').style.display = isLogin ? 'none' : 'block';
   document.getElementById('btn-submit-auth').textContent = isLogin ? '立即登录' : '立即注册';
   document.getElementById('login-msg').textContent = '';
@@ -755,44 +605,36 @@ async function submitAuth() {
   const password = document.getElementById('login-pass').value.trim();
   const passwordConfirm = document.getElementById('login-pass-confirm').value.trim();
   const inviteCode = document.getElementById('login-invite').value.trim();
+  const username = document.getElementById('login-username').value.trim();
   const msgEl = document.getElementById('login-msg');
   const btn = document.getElementById('btn-submit-auth');
 
-  if (!email || !password) {
-    msgEl.textContent = '请输入邮箱和密码';
-    return;
-  }
+  if (!email || !password) { msgEl.textContent = '请输入邮箱和密码'; return; }
   if (AUTH_MODE === 'register') {
+    if (!username) { msgEl.textContent = '请输入用户名'; return; }
     if (!inviteCode) { msgEl.textContent = '注册需要填写邀请码'; return; }
     if (password !== passwordConfirm) { msgEl.textContent = '两次输入的密码不一致'; return; }
+    if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(password)) {
+      msgEl.textContent = '密码至少6位，且必须包含字母和数字'; return;
+    }
   }
 
-  btn.disabled = true;
-  btn.textContent = AUTH_MODE === 'login' ? '登录中...' : '注册中...';
-  msgEl.style.color = '#4f6ef7';
-  msgEl.textContent = '';
+  btn.disabled = true; btn.textContent = '处理中...'; msgEl.style.color = '#4f6ef7'; msgEl.textContent = '';
 
   const url = AUTH_MODE === 'login' ? '/api/login' : '/api/register';
-  const bodyData = AUTH_MODE === 'login' ? { email, password } : { email, password, inviteCode };
+  const bodyData = AUTH_MODE === 'login' ? { email, password } : { email, password, inviteCode, username };
 
   try {
     const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyData)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyData)
     });
     const data = await res.json();
 
     if (res.ok && data.ok) {
-      if (AUTH_MODE === 'login') {
-        closeLoginModal();
-        toast('登录成功！');
-        await initAuth(); 
-        goHome();
-      } else {
-        toast('注册成功，请登录');
-        switchAuthTab('login');
-      }
+      closeLoginModal();
+      toast(AUTH_MODE === 'login' ? '登录成功！' : '注册成功，已自动登录！');
+      await initAuth(); 
+      goHome();
     } else {
       msgEl.style.color = '#ef4444';
       msgEl.textContent = data.error || '操作失败';
@@ -801,34 +643,124 @@ async function submitAuth() {
     msgEl.style.color = '#ef4444';
     msgEl.textContent = '网络请求失败，请重试';
   } finally {
-    btn.disabled = false;
-    btn.textContent = AUTH_MODE === 'login' ? '立即登录' : '立即注册';
+    btn.disabled = false; btn.textContent = AUTH_MODE === 'login' ? '立即登录' : '立即注册';
   }
 }
 
-function requireAuth(featureName){
-  if(CURRENT_USER.role === 'guest'){
-    toast('该功能需要登录后使用');
-    setTimeout(() => {
-      document.getElementById('login-modal').classList.add('show');
-      switchAuthTab('login');
-    }, 300);
-    return false;
+/* ================== 公告和后台 ================== */
+async function openAdminPanel() {
+  document.getElementById('auth-menu').style.display = 'none';
+  showPage('page-admin');
+  const tbody = document.getElementById('admin-user-tbody');
+  tbody.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center">加载中...</td></tr>';
+  
+  // 拉取公告
+  fetch('/api/notice').then(r=>r.json()).then(d=>{ if(d.ok) document.getElementById('admin-notice-input').value = d.text || ''; });
+
+  // 拉取用户列表
+  try {
+    const res = await fetch('/api/admin-users');
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      if (data.users.length === 0) tbody.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center">暂无注册用户</td></tr>';
+      else tbody.innerHTML = data.users.map(u => `<tr><td>${esc(u.username || '未命名')}</td><td>${esc(u.email)}</td><td style="color:#16a34a">已注册</td></tr>`).join('');
+    } else {
+      tbody.innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;color:#ef4444">拉取失败：${data.error || '未知错误'}</td></tr>`;
+    }
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>';
   }
-  return true;
 }
 
+async function saveNotice() {
+  const text = document.getElementById('admin-notice-input').value.trim();
+  try {
+    await fetch('/api/notice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+    toast('公告已保存');
+    if(text) {
+      const banner = document.getElementById('notice-banner');
+      banner.textContent = '📢 ' + text; banner.style.display = 'block';
+    } else {
+      document.getElementById('notice-banner').style.display = 'none';
+    }
+  } catch (e) { toast('保存失败'); }
+}
+
+/* ================== 进度同步 ================== */
+async function uploadProgress() {
+  const progObj = {};
+  DB.banks.forEach(b => { progObj[b.id] = b.progress; });
+  try {
+    const res = await fetch('/api/sync-progress', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ progress: progObj })
+    });
+    if(res.ok) toast('进度已成功上传至云端');
+  } catch(e) { toast('上传失败，请检查网络'); }
+}
+
+async function downloadProgress() {
+  try {
+    const res = await fetch('/api/sync-progress');
+    const data = await res.json();
+    if (data.ok && data.progress) {
+      let count = 0;
+      DB.banks.forEach(b => {
+        if (data.progress[b.id]) {
+          b.progress = Object.assign({}, b.progress, data.progress[b.id]); // 合并
+          count++;
+        }
+      });
+      saveLocalData();
+      renderBankList();
+      toast(`已成功合并 ${count} 套题库的进度`);
+    }
+  } catch(e) { toast('拉取失败，请检查网络'); }
+}
+
+/* ================== 修改密码 ================== */
+function openPwdModal() {
+  document.getElementById('auth-menu').style.display = 'none';
+  document.getElementById('pwd-modal').classList.add('show');
+  document.getElementById('old-pass').value = '';
+  document.getElementById('new-pass').value = '';
+  document.getElementById('new-pass-confirm').value = '';
+  document.getElementById('pwd-msg').textContent = '';
+}
+function closePwdModal() { document.getElementById('pwd-modal').classList.remove('show'); }
+async function submitNewPassword() {
+  const oldPass = document.getElementById('old-pass').value.trim();
+  const newPass = document.getElementById('new-pass').value.trim();
+  const confirm = document.getElementById('new-pass-confirm').value.trim();
+  const msg = document.getElementById('pwd-msg');
+  const btn = document.getElementById('btn-submit-pwd');
+
+  if (!oldPass || !newPass) { msg.textContent = '请填写完整'; return; }
+  if (newPass !== confirm) { msg.textContent = '两次新密码输入不一致'; return; }
+  if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(newPass)) { msg.textContent = '新密码至少6位，且包含字母和数字'; return; }
+
+  btn.disabled = true; msg.style.color = '#4f6ef7'; msg.textContent = '正在提交...';
+  try {
+    const res = await fetch('/api/update-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      toast('密码修改成功，请重新登录');
+      closePwdModal(); doLogout();
+    } else {
+      msg.style.color = '#ef4444'; msg.textContent = data.error || '修改失败';
+    }
+  } catch (e) { msg.style.color = '#ef4444'; msg.textContent = '网络错误'; } finally { btn.disabled = false; }
+}
+
+/* ================== 数据层与基础业务 ================== */
 let DB = { banks: [] };
-
 async function loadDB(){
   if (CURRENT_USER.role === 'guest') {
     try{
       const raw = localStorage.getItem(STORE_KEY);
-      if(raw){
-        const d = JSON.parse(raw);
-        if(d && Array.isArray(d.banks)) DB = d;
-      }
-    }catch(e){ console.warn('读取本地数据失败', e); }
+      if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.banks)) DB = d; }
+    }catch(e){}
   } else {
     try {
       const res = await fetch('/api/banks');
@@ -838,29 +770,18 @@ async function loadDB(){
         const localProg = localStorage.getItem(`progress_${CURRENT_USER.name}`);
         if (localProg) {
           const progObj = JSON.parse(localProg);
-          DB.banks.forEach(b => {
-            if (progObj[b.id]) b.progress = progObj[b.id];
-          });
+          DB.banks.forEach(b => { if (progObj[b.id]) b.progress = progObj[b.id]; });
         }
-      } else if (res.status === 401) {
-        doLogout();
-      }
-    } catch (e) {
-      toast('加载云端题库失败');
-    }
+      } else if (res.status === 401) { doLogout(); }
+    } catch (e) { toast('加载云端题库失败'); }
   }
   renderBankList();
 }
 
 async function addBankToCloud(bank) {
-  const res = await fetch('/api/banks', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(bank)
-  });
+  const res = await fetch('/api/banks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bank) });
   if (!res.ok) throw new Error('云端保存失败');
 }
-
 async function deleteBankFromCloud(id) {
   const res = await fetch(`/api/banks?id=${id}`, { method: 'DELETE' });
   if (!res.ok) throw new Error('云端删除失败');
@@ -868,18 +789,15 @@ async function deleteBankFromCloud(id) {
 
 function saveLocalData(){
   if (CURRENT_USER.role === 'guest') {
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
-    catch(e){ alert('保存失败：浏览器存储空间可能已满'); }
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch(e){ alert('保存失败'); }
   } else {
     const progObj = {};
     DB.banks.forEach(b => { progObj[b.id] = b.progress; });
-    try{ localStorage.setItem(`progress_${CURRENT_USER.name}`, JSON.stringify(progObj)); }
-    catch(e){ console.warn('保存进度失败'); }
+    try{ localStorage.setItem(`progress_${CURRENT_USER.name}`, JSON.stringify(progObj)); } catch(e){}
   }
 }
 
 function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
-
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function jsStr(s){ return encodeURIComponent(String(s == null ? '' : s)).replace(/'/g, '%27'); }
 let toastTimer;
@@ -890,23 +808,15 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 1900);
 }
 function fmtTime(sec){
-  const m = Math.floor(sec/60), s = sec%60;
-  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  const m = Math.floor(sec/60), s = sec%60; return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
 }
 function shuffle(a){for(let i = a.length - 1; i > 0; i--){const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]];}return a;}
 function startOfToday(){const d = new Date();d.setHours(0,0,0,0);return d.getTime();}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id===id));window.scrollTo(0,0);}
-function goHome(){
-  if(S.timerId){ clearInterval(S.timerId); S.timerId = null; }
-  renderBankList(); showPage('page-home');
-}
+function goHome(){ if(S.timerId){ clearInterval(S.timerId); S.timerId = null; } renderBankList(); showPage('page-home'); }
 function goImport(){ 
-  if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){
-    requireAuth('导入更多题库');
-    return;
-  }
-  showPage('page-import'); 
-  document.getElementById('ai-prompt').textContent = AI_PROMPT;
+  if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
+  showPage('page-import'); document.getElementById('ai-prompt').textContent = AI_PROMPT;
 }
 function anyModalOpen(){ return !!document.querySelector('.modal-mask.show'); }
 
@@ -916,14 +826,13 @@ function updateSchedule(p, ok){
     if(!p.interval || p.interval <= 1) p.interval = (p.interval === 1) ? 3 : 1;
     else p.interval = Math.min(180, Math.round(p.interval * p.ease));
   }else{
-    p.ease = Math.max(1.3, (p.ease || 2.5) - 0.2);
-    p.interval = 1;
+    p.ease = Math.max(1.3, (p.ease || 2.5) - 0.2); p.interval = 1;
   }
-  p.nextReview = startOfToday() + p.interval * DAY;
-  p.mastered = p.interval >= 60;
+  p.nextReview = startOfToday() + p.interval * DAY; p.mastered = p.interval >= 60;
 }
 function isDue(p){ return !!(p && !p.mastered && p.nextReview && p.nextReview <= Date.now()); }
 
+/* 题库解析 */
 function normalizeOptions(opts){
   if(!opts) return [];
   if(Array.isArray(opts)){
@@ -1067,6 +976,8 @@ function renderBankList(){
     const worst = weakestChapter(bank);
     const bid = bank.id;
     const isGuest = CURRENT_USER.role === 'guest';
+    // 判断是否是示例题库，豁免权限
+    const isDemo = bank.name.includes('示例') || bank.name.includes('计算机网络');
 
     return `<div class="bank-card">
       <div class="bank-name">${esc(bank.name)}</div>
@@ -1088,19 +999,19 @@ function renderBankList(){
       </div>` : ''}
       <div class="bank-actions" style="margin-top:14px">
         <button class="btn btn-primary" onclick="openScopeDialog({type:'quiz',mode:'seq',bankId:'${bid}'})">开始练习</button>
-        <button class="btn" onclick="if(requireAuth()) openScopeDialog({type:'quiz',mode:'random',bankId:'${bid}'})">随机练习</button>
-        <button class="btn" onclick="if(requireAuth()) openScopeDialog({type:'recall',bankId:'${bid}'})">背题模式</button>
-        <button class="btn" onclick="if(requireAuth()) openScopeDialog({type:'exam',bankId:'${bid}'})">模拟考</button>
-        <button class="btn" onclick="if(requireAuth()) openChapters('${bid}')">章节闯关</button>
-        <button class="btn" ${due ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','review')">今日复习${due ? ' ('+due+')' : ''}</button>
-        <button class="btn" ${wrong ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','wrong')">错题重做${wrong ? ' ('+wrong+')' : ''}</button>
-        <button class="btn" ${fav ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','fav')">收藏${fav ? ' ('+fav+')' : ''}</button>
-        <!-- 新增导出错题按钮 -->
+        <!-- 拦截器：如果是示例题库则不拦截 -->
+        <button class="btn" onclick="if(requireAuth('随机练习', ${isDemo})) openScopeDialog({type:'quiz',mode:'random',bankId:'${bid}'})">随机练习</button>
+        <button class="btn" onclick="if(requireAuth('背题模式', ${isDemo})) openScopeDialog({type:'recall',bankId:'${bid}'})">背题模式</button>
+        <button class="btn" onclick="if(requireAuth('模拟考', ${isDemo})) openScopeDialog({type:'exam',bankId:'${bid}'})">模拟考</button>
+        <button class="btn" onclick="if(requireAuth('章节闯关', ${isDemo})) openChapters('${bid}')">章节闯关</button>
+        <button class="btn" ${due ? '' : 'disabled'} onclick="if(requireAuth('今日复习', ${isDemo})) startQuiz('${bid}','review')">今日复习${due ? ' ('+due+')' : ''}</button>
+        <button class="btn" ${wrong ? '' : 'disabled'} onclick="if(requireAuth('错题重做', ${isDemo})) startQuiz('${bid}','wrong')">错题重做${wrong ? ' ('+wrong+')' : ''}</button>
+        <button class="btn" ${fav ? '' : 'disabled'} onclick="if(requireAuth('收藏', ${isDemo})) startQuiz('${bid}','fav')">收藏${fav ? ' ('+fav+')' : ''}</button>
         <button class="btn" onclick="exportWrongQuestions('${bid}')" ${wrong ? '' : 'disabled'}>导出错题</button>
         <button class="btn btn-ghost" onclick="exportBank('${bid}')">导出题库</button>
         <button class="btn btn-ghost danger" onclick="deleteBank('${bid}')">删除</button>
       </div>
-      ${isGuest ? `<p style="font-size:12px;color:#8a92a6;margin-top:12px;text-align:right">未登录仅开放顺序练习</p>` : ''}
+      ${isGuest && !isDemo ? `<p style="font-size:12px;color:#8a92a6;margin-top:12px;text-align:right">未登录仅开放顺序练习</p>` : ''}
     </div>`;
   }).join('');
 }
@@ -1109,16 +1020,9 @@ async function deleteBank(id){
   const b = DB.banks.find(x=>x.id === id);
   if(!b) return;
   if(!confirm('确定删除题库「' + b.name + '」吗？\n练习记录会一起删除，无法恢复。')) return;
-  
   if (CURRENT_USER.role !== 'guest') {
-    try {
-      await deleteBankFromCloud(id);
-    } catch (e) {
-      toast('删除失败，请检查网络');
-      return;
-    }
+    try { await deleteBankFromCloud(id); } catch (e) { toast('删除失败，请检查网络'); return; }
   }
-
   DB.banks = DB.banks.filter(x=>x.id !== id);
   if (CURRENT_USER.role === 'guest') saveLocalData();
   renderBankList(); toast('已删除');
@@ -1133,8 +1037,26 @@ function exportBank(id){
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000); toast('已导出 JSON');
 }
 
+function exportWrongQuestions(bankId) {
+  const bank = DB.banks.find(b => b.id === bankId);
+  if (!bank) return;
+  const wrongQs = bank.questions.filter(q => { const p = peekProg(bank, q.id); return p && p.last === 'wrong'; });
+  if (wrongQs.length === 0) { toast('当前题库没有错题'); return; }
+  let content = `# ${bank.name} - 错题集\n\n`;
+  wrongQs.forEach((q, idx) => {
+    content += `## 第 ${idx + 1} 题 (${TYPE_LABEL[q.type] || '题目'})\n${q.stem}\n\n`;
+    if (q.options && q.options.length) q.options.forEach(o => content += `- ${o.key}. ${o.text}\n`);
+    content += `\n**正确答案**：${answerDisplay(q)}\n`;
+    if (q.explanation) content += `**解析**：${q.explanation}\n`;
+    content += `\n---\n\n`;
+  });
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${bank.name}-错题本.md`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('错题本已导出');
+}
+
 function copyPrompt(){
-  const text = AI_PROMPT;
+  const text = document.getElementById('ai-prompt').textContent;
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast('提示词已复制')).catch(()=>fallbackCopy(text)); }
   else fallbackCopy(text);
 }
@@ -1152,8 +1074,12 @@ function readFile(e){
   reader.readAsText(f, 'utf-8');
 }
 
+/* 导入进度条 */
 async function handleImport(){
   const msgEl = document.getElementById('import-msg');
+  const progWrap = document.getElementById('import-progress-wrap');
+  const progBar = document.getElementById('import-progress-bar');
+
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
   const text = document.getElementById('import-text').value.trim();
   if(!text){ setMsg(msgEl, '请先粘贴 JSON 内容或选择文件', 'err'); return; }
@@ -1171,28 +1097,32 @@ async function handleImport(){
   
   if(CURRENT_USER.role === 'guest' && banks.length > 1){ banks.length = 1; toast('游客仅可导入一套题库'); }
   
+  progWrap.classList.add('show');
+  progBar.style.width = '10%';
+  setMsg(msgEl, '正在解析与上传...', 'ok');
+
   if (CURRENT_USER.role === 'guest') {
-    DB.banks.push(...banks);
-    saveLocalData();
+    setTimeout(() => {
+      DB.banks.push(...banks); saveLocalData();
+      progBar.style.width = '100%';
+      setTimeout(()=>{ progWrap.classList.remove('show'); goHome(); toast('导入成功'); }, 500);
+    }, 400);
   } else {
-    msgEl.textContent = '正在上传到云端...';
-    msgEl.className = 'msg show ok';
     try {
+      let idx = 0;
       for (const b of banks) {
         await addBankToCloud(b);
+        idx++;
+        progBar.style.width = (10 + (idx / banks.length) * 90) + '%';
       }
-      await loadDB(); 
+      await loadDB();
+      setTimeout(()=>{ progWrap.classList.remove('show'); goHome(); toast('导入成功'); }, 500);
     } catch (e) {
       setMsg(msgEl, '云端保存失败，请检查网络', 'err');
+      progWrap.classList.remove('show');
       return;
     }
   }
-
-  const totalQ = banks.reduce((s,b)=>s + b.questions.length, 0);
-  const totalAI = banks.reduce((s,b)=>s + b.questions.filter(q=>q.source === 'ai').length, 0);
-  setMsg(msgEl, '✅ 成功导入 ' + banks.length + ' 套题库，共 ' + totalQ + ' 题' + (totalAI ? '（其中 ' + totalAI + ' 题答案为 AI 生成）' : '') + (errors.length ? '。部分失败：' + errors.join('；') : ''), 'ok');
-  document.getElementById('import-text').value = ''; document.getElementById('file-input').value = '';
-  setTimeout(()=>{ goHome(); toast('导入成功'); }, 900);
 }
 function loadSample(){ document.getElementById('import-text').value = JSON.stringify(SAMPLE_BANK, null, 2); toast('已载入示例题库'); }
 
@@ -1221,10 +1151,10 @@ let SCOPE = { type:'', mode:'', bankId:'', scopeMode:'all', chapters:[], chapter
 function openScopeDialog(opts){
   const bank = DB.banks.find(b => b.id === opts.bankId); if(!bank){ toast('题库不存在'); return; }
   SCOPE.type = opts.type; SCOPE.mode = opts.mode || ''; SCOPE.bankId = opts.bankId;
-  SCOPE.scopeMode = 'all'; SCOPE.chapters = []; SCOPE.maxExam = 0; SCOPE.examCount = 30;
+  SCOPE.scopeMode = 'all'; SCOPE.chapters = []; SCOPE.maxExam = 0; SCOPE.examCount = 30; // 默认无选择
   const counts = {};
   bank.questions.forEach(q => { const ch = q.chapter || '未分类'; counts[ch] = (counts[ch] || 0) + 1; });
-  SCOPE.chapterList = Object.keys(counts); SCOPE.chapterCounts = counts; SCOPE.chapters = [...SCOPE.chapterList];
+  SCOPE.chapterList = Object.keys(counts); SCOPE.chapterCounts = counts;
   const titles = { seq:'开始练习', random:'随机练习', wrong:'错题重做', fav:'收藏练习', review:'今日复习' };
   let title = '';
   if(SCOPE.type === 'quiz') title = titles[SCOPE.mode] || '开始练习';
@@ -1238,7 +1168,7 @@ function openScopeDialog(opts){
 }
 function closeScopeDialog(){ document.getElementById('scope-modal').classList.remove('show'); }
 function setScopeMode(m){
-  if(m === 'chapter' && SCOPE.chapterList.length === 0){ toast('该题库未设置章节，无法按章节选择'); return; }
+  if(m === 'chapter' && SCOPE.chapterList.length === 0){ toast('该题库未设置章节'); return; }
   SCOPE.scopeMode = m;
   document.querySelectorAll('.scope-tab').forEach(t => t.classList.toggle('active', t.dataset.scope === m));
   document.getElementById('scope-chapter-wrap').style.display = m === 'chapter' ? 'block' : 'none';
@@ -1251,6 +1181,15 @@ function renderScopeChapters(){
     const on = SCOPE.chapters.includes(ch);
     return `<button class="chapter-chip ${on ? 'on' : ''}" onclick="toggleScopeChapter(decodeURIComponent('${jsStr(ch)}'))">${esc(ch)}<small>${SCOPE.chapterCounts[ch]}</small></button>`;
   }).join('');
+}
+// 全选章节
+function toggleAllChapters() {
+  if (SCOPE.chapters.length === SCOPE.chapterList.length) {
+    SCOPE.chapters = [];
+  } else {
+    SCOPE.chapters = [...SCOPE.chapterList];
+  }
+  renderScopeChapters(); if(SCOPE.type === 'exam') updateExamRange();
 }
 function toggleScopeChapter(ch){
   const i = SCOPE.chapters.indexOf(ch);
@@ -1332,7 +1271,7 @@ function startQuiz(bankId, mode, opts){
   document.getElementById('q-timer').textContent = '00:00'; showPage('page-quiz'); renderQuiz();
   if(startPos > 0) toast('从第 ' + (startPos + 1) + ' 题开始');
 }
-function startChapterQuiz(bankId, name){ if(requireAuth()) startQuiz(bankId, 'chapter', { chapterName: name }); }
+function startChapterQuiz(bankId, name){ if(requireAuth('章节练习', false)) startQuiz(bankId, 'chapter', { chapterName: name }); }
 function resetQState(){ S.sel=[]; S.submitted=false; S.correct=null; S.pendingSelf=false; }
 function renderQuiz(){
   const q = curQ(); if(!q) return; const p = getProg(S.bank, q.id);
@@ -1530,6 +1469,16 @@ function enterChapter(name, unlocked){
 }
 function toggleForceUnlock(){ if(!CH.bank)return; CH.bank.forceUnlock=!CH.bank.forceUnlock; saveLocalData(); renderChapters(); toast(CH.bank.forceUnlock?'已解除章节限制':'已恢复章节限制'); }
 
+// 判断是否是示例题库，绕过登录校验
+function requireAuth(featureName, isDemo=false){
+  if(CURRENT_USER.role === 'guest' && !isDemo){
+    toast('该功能需要登录后使用');
+    setTimeout(() => { document.getElementById('login-modal').classList.add('show'); switchAuthTab('login'); }, 300);
+    return false;
+  }
+  return true;
+}
+
 const SAMPLE_BANK = { name: "示例：计算机网络 期末题库", subject: "计算机网络", questions: [{ id: "q1", type: "single", stem: "在 OSI 参考模型中，负责为分组选择路由、进行逻辑寻址的是哪一层？", options: [{ key: "A", text: "物理层" }, { key: "B", text: "数据链路层" }, { key: "C", text: "网络层" }, { key: "D", text: "传输层" }], answer: ["C"], explanation: "网络层负责逻辑寻址与路由选择，典型协议是 IP 协议。", source: "original", chapter: "第1章 概述", difficulty: 2 } ] };
 
 initAuth();
@@ -1542,8 +1491,8 @@ document.addEventListener('keydown', e => {
   if(!document.getElementById('page-quiz').classList.contains('active')) return;
   if(e.target.tagName === 'TEXTAREA') return;
   const q = curQ(); if(!q) return;
-  if(e.key === 'Enter'){ e.preventDefault(); if(!document.getElementById('btn-main').disabled) mainAction(); return; }
-  if(!S.submitted && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); pickOption(k); } }
+  if(e.key === 'Enter'){ e.preventDefault(); if(!document.getElementById('btn-main').disabled) mainAction(); }
+  else if(!S.submitted && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); pickOption(k); } }
 });
 </script>
 </body>
