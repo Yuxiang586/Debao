@@ -24,17 +24,30 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ ok: false, error: '该邮箱已注册' }), { status: 400 });
     }
 
-    // 3. 创建用户 (密码做简单的 Base64 处理，防止明文存储)
+    // 3. 创建用户
     const userData = {
       email: email,
-      password: btoa(password), // 简单编码
+      password: btoa(password),
       createdAt: Date.now()
     };
-    
     await QUIZ_KV.put(userKey, JSON.stringify(userData));
 
-    // 4. 销毁邀请码 (标记为已使用，或直接删除)
-    await QUIZ_KV.delete(inviteKey);
+    // 4. 将用户加入管理员列表（新增）
+    try {
+      const listStr = await QUIZ_KV.get('admin:userlist');
+      let users = listStr ? JSON.parse(listStr) : [];
+      if (!users.some(u => u.email === email)) {
+        users.push({ email: email, createdAt: Date.now() });
+        await QUIZ_KV.put('admin:userlist', JSON.stringify(users));
+      }
+    } catch(e) { console.error('更新用户列表失败', e); }
+
+    // 5. 销毁邀请码（加入 try-catch 容错，防止报错导致注册失败）
+    try {
+      await QUIZ_KV.delete(inviteKey);
+    } catch (e) {
+      console.error('删除邀请码失败，但不影响注册', e);
+    }
 
     return new Response(JSON.stringify({ ok: true, message: '注册成功' }), {
       headers: { 'Content-Type': 'application/json' }
