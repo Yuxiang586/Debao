@@ -347,7 +347,6 @@ input[type=file]::file-selector-button{
   <header class="topbar">
     <h1>📚 期末刷题 <span id="role-badge" class="badge badge-gray" style="display:none;margin-left:8px">已登录</span></h1>
     <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
-    <!-- 导入按钮一直显示，通过 goImport 内部拦截 -->
     <button class="btn btn-primary" id="btn-admin-import" onclick="goImport()">+ 导入题库</button>
   </header>
   <main>
@@ -556,6 +555,75 @@ const DAY = 86400000;
 const TYPE_LABEL = { single:'单选题', multiple:'多选题', judge:'判断题', fill:'填空题', essay:'简答题' };
 const ERROR_TYPES = ['概念不清','计算失误','审题偏差','记忆混淆'];
 
+const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题库的原始内容（Word/PDF 复制的文字、图片识别文字、老师划的重点题等）发给你。请你把它们整理成下面规定的统一 JSON 格式。
+
+【硬性要求】
+1. 只输出一个合法的 JSON 对象，不要输出任何解释、开场白、总结。
+2. 不要用 Markdown 代码块包裹（不要出现 \`\`\`json 和 \`\`\`）。
+3. JSON 必须能被 JSON.parse 直接解析。
+
+【输出结构】
+{
+  "name": "题库名称（课程名 + 范围，例如：高等数学（上）期末题库）",
+  "subject": "课程名",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "stem": "题干内容，不要包含题号和选项",
+      "options": [
+        { "key": "A", "text": "选项内容" },
+        { "key": "B", "text": "选项内容" }
+      ],
+      "answer": ["A"],
+      "explanation": "解析，说明为什么选这个",
+      "source": "original",
+      "chapter": "所属章节（可留空）",
+      "difficulty": 3
+    }
+  ]
+}
+
+【字段规则】
+1. type 只能是以下五种之一：
+   - "single"   单选题
+   - "multiple" 多选题
+   - "judge"    判断题
+   - "fill"     填空题
+   - "essay"    简答题 / 论述题 / 计算题
+2. options 字段：
+   - single / multiple 必须有选项，key 从 A 开始依次编号
+   - judge 固定写成 [{"key":"A","text":"正确"},{"key":"B","text":"错误"}]
+   - fill / essay 的 options 写成空数组 []
+3. answer 一律是字符串数组：
+   - 单选：["A"]
+   - 多选：["A","C"]
+   - 判断：["A"] 表示正确，["B"] 表示错误
+   - 填空：按空的顺序给出，例如 ["2","π/2"]；只有一个空就是 ["xxx"]
+   - 简答/计算：第一个元素放完整参考答案，如有多个要点可分条放进数组
+4. source 字段（重要）：
+   - 原题自带答案 → 填 "original"
+   - 原题没有答案、答案残缺或明显错误 → 你必须根据学科知识补出正确答案和解析，填 "ai"
+   - 凡是 source 为 "ai" 的题，explanation 里要写明你的推断依据
+5. explanation：有原解析就精简保留；没有就自己写，控制在 80 字以内，说清考点。
+6. stem：只保留题干本身，去掉"1."、"（1）"这类题号，不要把选项内容混进题干。
+7. 数学公式使用 LaTeX 行内语法，例如 $\\int_0^1 x^2 dx$；不要输出图片、不要用特殊字符画公式。
+8. 不要遗漏题目，不要合并题目，不要自己编造原题库里没有的题。
+9. id 从 "q1" 开始顺序编号，保证唯一。
+10. chapter 字段尽量填写，这样刷题系统才能生成章节闯关和按章节练习。
+
+【处理流程】
+第一步：通读我提供的全部内容，判断总题数和题型分布。
+第二步：逐题转换。遇到没有答案的题，按第 4 条规则补全。
+第三步：输出前自检：
+  - JSON 是否合法（引号、逗号是否正确）
+  - 每道题是否都有 stem 和 answer
+  - 选择题的每个 answer 值是否都能在 options 的 key 中找到
+  - judge 题的 answer 是否只有 "A" 或 "B"
+第四步：只输出最终的 JSON。
+
+现在开始，我会在下面发送题库内容。`;
+
 let CURRENT_USER = { role: 'guest', name: '未登录' };
 
 function initAuth() {
@@ -600,7 +668,6 @@ function closeLoginModal(){
   document.getElementById('login-modal').classList.remove('show');
 }
 
-// 模拟登录（后续替换为 fetch('/api/auth/login')）
 function doMockLogin(){
   const user = document.getElementById('login-user').value.trim();
   const pass = document.getElementById('login-pass').value.trim();
@@ -619,7 +686,6 @@ function doMockLogin(){
   }, 600);
 }
 
-// 拦截器：遇到受限功能时触发
 function requireAuth(featureName){
   if(CURRENT_USER.role === 'guest'){
     toast('该功能需要登录后使用');
@@ -671,15 +737,32 @@ function goHome(){
   renderBankList(); showPage('page-home');
 }
 function goImport(){ 
-  // 如果未登录且已有题库，拦截并提示登录
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){
     requireAuth('导入更多题库');
     return;
   }
   showPage('page-import'); 
+  document.getElementById('ai-prompt').textContent = AI_PROMPT;
 }
-function anyModalOpen(){return !!document.querySelector('.modal-mask.show');}
 
+function copyPrompt(){
+  const text = AI_PROMPT;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('提示词已复制')).catch(()=>fallbackCopy(text));
+  }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('提示词已复制'); }
+  catch(e){ toast('复制失败，请手动选中复制'); }
+  document.body.removeChild(ta);
+}
+
+/* =========================================================
+   2. 记忆调度
+   ========================================================= */
 function updateSchedule(p, ok){
   if(ok){
     p.ease = Math.min(2.5, (p.ease || 2.5) + 0.1);
@@ -695,7 +778,7 @@ function updateSchedule(p, ok){
 function isDue(p){ return !!(p && !p.mastered && p.nextReview && p.nextReview <= Date.now()); }
 
 /* =========================================================
-   2. 首页渲染 (含权限拦截)
+   3. 首页渲染
    ========================================================= */
 function peekProg(bank, qid){ return (bank.progress && bank.progress[qid]) || null; }
 
@@ -773,10 +856,8 @@ function renderBankList(){
         <button class="btn" onclick="startChapterQuiz('${bid}', decodeURIComponent('${jsStr(worst.name)}'))">去加练</button>
       </div>` : ''}
       <div class="bank-actions" style="margin-top:14px">
-        <!-- 游客唯一入口 -->
         <button class="btn btn-primary" onclick="openScopeDialog({type:'quiz',mode:'seq',bankId:'${bid}'})">开始练习</button>
         
-        <!-- 以下按钮游客点击均触发登录拦截 -->
         <button class="btn" onclick="if(requireAuth()) openScopeDialog({type:'quiz',mode:'random',bankId:'${bid}'})">随机练习</button>
         <button class="btn" onclick="if(requireAuth()) openScopeDialog({type:'recall',bankId:'${bid}'})">背题模式</button>
         <button class="btn" onclick="if(requireAuth()) openScopeDialog({type:'exam',bankId:'${bid}'})">模拟考</button>
@@ -815,7 +896,7 @@ function exportBank(id){
 }
 
 /* =========================================================
-   3. 导入逻辑（含游客限制）
+   4. 导入逻辑
    ========================================================= */
 function setMsg(el, text, type){
   el.textContent = text;
@@ -832,7 +913,6 @@ function readFile(e){
 function handleImport(){
   const msgEl = document.getElementById('import-msg');
   
-  // 再次校验游客限制
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){
     requireAuth('导入更多题库');
     return;
@@ -857,7 +937,6 @@ function handleImport(){
   });
   if(banks.length === 0){ setMsg(msgEl, '导入失败：' + errors.join('；'), 'err'); return; }
 
-  // 游客只能导入1套，如果一次粘贴了多套，只取第一套
   if(CURRENT_USER.role === 'guest' && banks.length > 1){
     banks.length = 1;
     toast('游客仅可导入一套题库，已为您导入第一套');
@@ -882,7 +961,7 @@ function loadSample(){
 }
 
 /* =========================================================
-   4. 基础解析与判分
+   5. 基础解析与判分
    ========================================================= */
 function normalizeOptions(opts){
   if(!opts) return [];
@@ -1007,7 +1086,7 @@ function answerDisplay(q){
 }
 
 /* =========================================================
-   5. 练习、背题、模拟考完整逻辑
+   6. 练习、背题、模拟考逻辑
    ========================================================= */
 let SCOPE = { type:'', mode:'', bankId:'', scopeMode:'all', chapters:[], chapterList:[], chapterCounts:{}, examCount:30, maxExam:0 };
 function openScopeDialog(opts){
@@ -1292,6 +1371,7 @@ function toggleForceUnlock(){ CH.bank.forceUnlock=!CH.bank.forceUnlock; saveDB()
 
 loadDB();
 initAuth();
+document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
 // 预置的示例题库
 const SAMPLE_BANK = {
