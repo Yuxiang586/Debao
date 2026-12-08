@@ -364,7 +364,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 真实登录/注册模态框 -->
+<!-- 真实登录/注册模态框 (增加了确认密码) -->
 <div class="modal-mask" id="login-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">
@@ -372,9 +372,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <span id="tab-register" onclick="switchAuthTab('register')" style="cursor:pointer;color:#8a92a6;padding-bottom:6px;">注册</span>
     </div>
     <div class="modal-body" style="padding:20px 24px">
-      <p class="muted" style="text-align:center;margin-bottom:16px">登录后即可享受完整的云端刷题体验。</p>
+      <p class="muted" style="text-align:center;margin-bottom:16px">登录后题库将同步至云端，支持多设备共享。</p>
       <input type="text" id="login-user" class="login-input" placeholder="邮箱 / 账号">
       <input type="password" id="login-pass" class="login-input" placeholder="密码">
+      <!-- 新增：确认密码 -->
+      <input type="password" id="login-pass-confirm" class="login-input" placeholder="确认密码" style="display:none">
+      <!-- 新增：邀请码 -->
       <input type="text" id="login-invite" class="login-input" placeholder="邀请码 (注册必填)" style="display:none">
       <div id="login-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
     </div>
@@ -386,7 +389,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 </div>
 
 <script>
-const STORE_KEY = 'final_quiz_bank_v1';
+const STORE_KEY = 'final_quiz_bank_v1'; // 仅游客使用
 const DAY = 86400000;
 const TYPE_LABEL = { single:'单选题', multiple:'多选题', judge:'判断题', fill:'填空题', essay:'简答题' };
 const ERROR_TYPES = ['概念不清','计算失误','审题偏差','记忆混淆'];
@@ -461,9 +464,9 @@ const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题�
 现在开始，我会在下面发送题库内容。`;
 
 let CURRENT_USER = { role: 'guest', name: '未登录' };
-let AUTH_MODE = 'login'; // 'login' or 'register'
+let AUTH_MODE = 'login';
 
-// 初始化：向后端查询当前登录状态
+// 初始化：向后端查询当前登录状态并加载题库
 async function initAuth() {
   try {
     const res = await fetch('/api/me');
@@ -477,6 +480,7 @@ async function initAuth() {
     CURRENT_USER = { role: 'guest', name: '未登录' };
   }
   updateUIByRole();
+  await loadDB();
 }
 
 function updateUIByRole() {
@@ -489,10 +493,12 @@ function updateUIByRole() {
 
 function handleAuthClick() {
   if (CURRENT_USER.role !== 'guest') {
-    // 目前退出登录简单处理，真实场景需要后端提供 logout 接口清理 Cookie
+    // 清理 Cookie 并退出
     document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     CURRENT_USER = { role: 'guest', name: '未登录' };
+    DB = { banks: [] };
     updateUIByRole();
+    loadDB(); 
     goHome();
     toast('已退出登录');
   } else {
@@ -514,14 +520,15 @@ function switchAuthTab(mode) {
   document.getElementById('tab-register').style.borderBottom = !isLogin ? '2px solid #4f6ef7' : 'none';
   
   document.getElementById('login-invite').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('login-pass-confirm').style.display = isLogin ? 'none' : 'block';
   document.getElementById('btn-submit-auth').textContent = isLogin ? '立即登录' : '立即注册';
   document.getElementById('login-msg').textContent = '';
 }
 
-// 真实的注册/登录请求
 async function submitAuth() {
   const email = document.getElementById('login-user').value.trim();
   const password = document.getElementById('login-pass').value.trim();
+  const passwordConfirm = document.getElementById('login-pass-confirm').value.trim();
   const inviteCode = document.getElementById('login-invite').value.trim();
   const msgEl = document.getElementById('login-msg');
   const btn = document.getElementById('btn-submit-auth');
@@ -530,9 +537,9 @@ async function submitAuth() {
     msgEl.textContent = '请输入邮箱和密码';
     return;
   }
-  if (AUTH_MODE === 'register' && !inviteCode) {
-    msgEl.textContent = '注册需要填写邀请码';
-    return;
+  if (AUTH_MODE === 'register') {
+    if (!inviteCode) { msgEl.textContent = '注册需要填写邀请码'; return; }
+    if (password !== passwordConfirm) { msgEl.textContent = '两次输入的密码不一致'; return; }
   }
 
   btn.disabled = true;
@@ -541,9 +548,7 @@ async function submitAuth() {
   msgEl.textContent = '';
 
   const url = AUTH_MODE === 'login' ? '/api/login' : '/api/register';
-  const bodyData = AUTH_MODE === 'login' 
-    ? { email, password } 
-    : { email, password, inviteCode };
+  const bodyData = AUTH_MODE === 'login' ? { email, password } : { email, password, inviteCode };
 
   try {
     const res = await fetch(url, {
@@ -555,13 +560,11 @@ async function submitAuth() {
 
     if (res.ok && data.ok) {
       if (AUTH_MODE === 'login') {
-        // 登录成功
         closeLoginModal();
         toast('登录成功！');
-        await initAuth(); // 重新拉取用户状态
+        await initAuth(); 
         goHome();
       } else {
-        // 注册成功，自动切回登录
         toast('注册成功，请登录');
         switchAuthTab('login');
       }
@@ -578,8 +581,6 @@ async function submitAuth() {
   }
 }
 
-// 真实登录后，题库也应该从云端拉取
-// 这里为了先测试账号体系，题库暂时还是先存在本地，下一步我们再改造题库同步
 function requireAuth(featureName){
   if(CURRENT_USER.role === 'guest'){
     toast('该功能需要登录后使用');
@@ -592,22 +593,83 @@ function requireAuth(featureName){
   return true;
 }
 
+/* =========================================================
+   数据层：本地存储(游客) & 云端请求(登录用户)
+   ========================================================= */
 let DB = { banks: [] };
-function loadDB(){
-  try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(raw){
-      const d = JSON.parse(raw);
-      if(d && Array.isArray(d.banks)) DB = d;
+
+async function loadDB(){
+  if (CURRENT_USER.role === 'guest') {
+    // 游客：从本地读
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        const d = JSON.parse(raw);
+        if(d && Array.isArray(d.banks)) DB = d;
+      }
+    }catch(e){ console.warn('读取本地数据失败', e); }
+  } else {
+    // 登录用户：从云端读题库，并合并本地进度
+    try {
+      const res = await fetch('/api/banks');
+      if (res.ok) {
+        const data = await res.json();
+        DB = { banks: data.banks || [] };
+        
+        // 读取浏览器缓存里的进度，绑定到当前用户
+        const localProg = localStorage.getItem(`progress_${CURRENT_USER.name}`);
+        if (localProg) {
+          const progObj = JSON.parse(localProg);
+          DB.banks.forEach(b => {
+            if (progObj[b.id]) b.progress = progObj[b.id];
+          });
+        }
+      } else if (res.status === 401) {
+        // Token 过期，自动登出
+        document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        CURRENT_USER = { role: 'guest', name: '未登录' };
+        updateUIByRole();
+      }
+    } catch (e) {
+      toast('加载云端题库失败');
     }
-  }catch(e){ console.warn('读取本地数据失败', e); }
+  }
+  renderBankList();
 }
-function saveDB(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
-  catch(e){ alert('保存失败：浏览器存储空间可能已满'); }
+
+async function addBankToCloud(bank) {
+  const res = await fetch('/api/banks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(bank)
+  });
+  if (!res.ok) throw new Error('云端保存失败');
 }
+
+async function deleteBankFromCloud(id) {
+  const res = await fetch(`/api/banks?id=${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('云端删除失败');
+}
+
+// 游客存储库 or 登录用户存本地进度
+function saveLocalData(){
+  if (CURRENT_USER.role === 'guest') {
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+    catch(e){ alert('保存失败：浏览器存储空间可能已满'); }
+  } else {
+    // 登录用户：只把 progress 存在本地，避免每次都写云端
+    const progObj = {};
+    DB.banks.forEach(b => { progObj[b.id] = b.progress; });
+    try{ localStorage.setItem(`progress_${CURRENT_USER.name}`, JSON.stringify(progObj)); }
+    catch(e){ console.warn('保存进度失败'); }
+  }
+}
+
 function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
 
+/* =========================================================
+   工具函数
+   ========================================================= */
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function jsStr(s){ return encodeURIComponent(String(s == null ? '' : s)).replace(/'/g, '%27'); }
 let toastTimer;
@@ -638,6 +700,9 @@ function goImport(){
 }
 function anyModalOpen(){ return !!document.querySelector('.modal-mask.show'); }
 
+/* =========================================================
+   记忆调度
+   ========================================================= */
 function updateSchedule(p, ok){
   if(ok){
     p.ease = Math.min(2.5, (p.ease || 2.5) + 0.1);
@@ -652,6 +717,9 @@ function updateSchedule(p, ok){
 }
 function isDue(p){ return !!(p && !p.mastered && p.nextReview && p.nextReview <= Date.now()); }
 
+/* =========================================================
+   题库解析
+   ========================================================= */
 function normalizeOptions(opts){
   if(!opts) return [];
   if(Array.isArray(opts)){
@@ -831,12 +899,23 @@ function renderBankList(){
   }).join('');
 }
 
-function deleteBank(id){
+async function deleteBank(id){
   const b = DB.banks.find(x=>x.id === id);
   if(!b) return;
   if(!confirm('确定删除题库「' + b.name + '」吗？\n练习记录会一起删除，无法恢复。')) return;
+  
+  if (CURRENT_USER.role !== 'guest') {
+    try {
+      await deleteBankFromCloud(id);
+    } catch (e) {
+      toast('删除失败，请检查网络');
+      return;
+    }
+  }
+
   DB.banks = DB.banks.filter(x=>x.id !== id);
-  saveDB(); renderBankList(); toast('已删除');
+  if (CURRENT_USER.role === 'guest') saveLocalData();
+  renderBankList(); toast('已删除');
 }
 
 function exportBank(id){
@@ -866,7 +945,8 @@ function readFile(e){
   reader.onload = () => { document.getElementById('import-text').value = reader.result; toast('已读取文件：' + f.name); };
   reader.readAsText(f, 'utf-8');
 }
-function handleImport(){
+
+async function handleImport(){
   const msgEl = document.getElementById('import-msg');
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
   const text = document.getElementById('import-text').value.trim();
@@ -878,11 +958,32 @@ function handleImport(){
   else if(Array.isArray(raw.banks)) list = raw.banks;
   else if(raw.questions || raw.items || raw.data || raw.list) list = [raw];
   else { setMsg(msgEl, '格式不正确：需要一个包含 questions 数组的题库对象', 'err'); return; }
+  
   const banks = [], errors = [];
   list.forEach((r, i) => { try{ banks.push(normalizeBank(r, i)); } catch(e){ errors.push(e.message); } });
   if(banks.length === 0){ setMsg(msgEl, '导入失败：' + errors.join('；'), 'err'); return; }
+  
   if(CURRENT_USER.role === 'guest' && banks.length > 1){ banks.length = 1; toast('游客仅可导入一套题库'); }
-  DB.banks.push(...banks); saveDB();
+  
+  // 保存逻辑
+  if (CURRENT_USER.role === 'guest') {
+    DB.banks.push(...banks);
+    saveLocalData();
+  } else {
+    // 云端保存
+    msgEl.textContent = '正在上传到云端...';
+    msgEl.className = 'msg show ok';
+    try {
+      for (const b of banks) {
+        await addBankToCloud(b);
+      }
+      await loadDB(); // 重新拉取云端数据以更新列表
+    } catch (e) {
+      setMsg(msgEl, '云端保存失败，请检查网络', 'err');
+      return;
+    }
+  }
+
   const totalQ = banks.reduce((s,b)=>s + b.questions.length, 0);
   const totalAI = banks.reduce((s,b)=>s + b.questions.filter(q=>q.source === 'ai').length, 0);
   setMsg(msgEl, '✅ 成功导入 ' + banks.length + ' 套题库，共 ' + totalQ + ' 题' + (totalAI ? '（其中 ' + totalAI + ' 题答案为 AI 生成）' : '') + (errors.length ? '。部分失败：' + errors.join('；') : ''), 'ok');
@@ -1054,8 +1155,8 @@ function renderQuiz(){
   else{ btnMain.disabled=false; btnMain.textContent='提交答案'; }
 }
 function pickOption(key){ if(S.submitted) return; const q=curQ(); if(q.type==='single'||q.type==='judge') S.sel=[key]; else if(q.type==='multiple'){ const i=S.sel.indexOf(key); if(i>=0) S.sel.splice(i,1); else S.sel.push(key);} renderQuiz(); }
-function toggleFav(){ const q=curQ(); const p=getProg(S.bank,q.id); p.fav=!p.fav; saveDB(); renderQuiz(); toast(p.fav?'已收藏':'已取消收藏'); }
-function setErrorType(t){ const q=curQ(); const p=getProg(S.bank,q.id); p.errorType = (p.errorType===t)?null:t; saveDB(); renderQuiz(); toast(p.errorType?('错因已记录：'+p.errorType):'已清除错因'); }
+function toggleFav(){ const q=curQ(); const p=getProg(S.bank,q.id); p.fav=!p.fav; saveLocalData(); renderQuiz(); toast(p.fav?'已收藏':'已取消收藏'); }
+function setErrorType(t){ const q=curQ(); const p=getProg(S.bank,q.id); p.errorType = (p.errorType===t)?null:t; saveLocalData(); renderQuiz(); toast(p.errorType?('错因已记录：'+p.errorType):'已清除错因'); }
 function mainAction(){
   const q = curQ();
   if(!S.submitted){
@@ -1067,9 +1168,9 @@ function mainAction(){
 function finishAnswer(ok){
   const q=curQ(); S.submitted=true; S.correct=ok; const p=getProg(S.bank,q.id);
   if(ok){p.right++;S.stats.right++;} else {p.wrong++;S.stats.wrong++;}
-  p.last=ok?'right':'wrong'; if(ok)p.errorType=null; updateSchedule(p,ok); saveDB(); renderQuiz();
+  p.last=ok?'right':'wrong'; if(ok)p.errorType=null; updateSchedule(p,ok); saveLocalData(); renderQuiz();
 }
-function selfGrade(ok){ const q=curQ(); S.pendingSelf=false; S.correct=ok; const p=getProg(S.bank,q.id); if(ok){p.right++;S.stats.right++;}else{p.wrong++;S.stats.wrong++;} p.last=ok?'right':'wrong'; updateSchedule(p,ok); saveDB(); renderQuiz(); }
+function selfGrade(ok){ const q=curQ(); S.pendingSelf=false; S.correct=ok; const p=getProg(S.bank,q.id); if(ok){p.right++;S.stats.right++;}else{p.wrong++;S.stats.wrong++;} p.last=ok?'right':'wrong'; updateSchedule(p,ok); saveLocalData(); renderQuiz(); }
 function nextQuestion(){ if(S.pos>=S.list.length-1){finishQuiz();return;} S.pos++; resetQState(); renderQuiz(); }
 function prevQuestion(){ if(S.pos===0)return; S.pos--; resetQState(); renderQuiz(); }
 function exitQuiz(){ if(!confirm('确定退出？'))return; goHome(); }
@@ -1106,7 +1207,7 @@ function renderRecall(){
 function recallNext(){ if(R.pos>=R.list.length-1){exitRecall();return;} R.pos++; renderRecall(); }
 function recallPrev(){ if(R.pos===0)return; R.pos--; renderRecall(); }
 function toggleRecallAnswer(){ R.showAnswer=!R.showAnswer; document.getElementById('btn-toggle-answer').textContent=R.showAnswer?'隐藏答案':'显示答案'; renderRecall(); }
-function toggleFavRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=getProg(R.bank,q.id); p.fav=!p.fav; saveDB(); renderRecall(); }
+function toggleFavRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=getProg(R.bank,q.id); p.fav=!p.fav; saveLocalData(); renderRecall(); }
 function exitRecall(){ R.bank=null; goHome(); }
 
 let E = null;
@@ -1181,7 +1282,7 @@ function submitExam(auto){
     chapterMap[ch].total++; if(isBlank) chapterMap[ch].blank++; else if(ok) chapterMap[ch].right++; else chapterMap[ch].wrong++;
     details.push({q,ua,ok,isBlank});
   });
-  saveDB(); renderExamResult({right,wrong,blank,details,chapterMap,auto});
+  saveLocalData(); renderExamResult({right,wrong,blank,details,chapterMap,auto});
 }
 function renderExamResult(data){
   const {right,wrong,blank,details,chapterMap,auto}=data; const total=right+wrong+blank; const rate=total?Math.round(right/total*100):0;
@@ -1223,11 +1324,10 @@ function enterChapter(name, unlocked){
   if(!unlocked&&!CH.bank.forceUnlock){ if(!confirm('「'+name+'」尚未解锁，建议先通关上一章。\n仍要进入吗？'))return; }
   startQuiz(CH.bank.id,'chapter',{chapterName:name});
 }
-function toggleForceUnlock(){ if(!CH.bank)return; CH.bank.forceUnlock=!CH.bank.forceUnlock; saveDB(); renderChapters(); toast(CH.bank.forceUnlock?'已解除章节限制':'已恢复章节限制'); }
+function toggleForceUnlock(){ if(!CH.bank)return; CH.bank.forceUnlock=!CH.bank.forceUnlock; saveLocalData(); renderChapters(); toast(CH.bank.forceUnlock?'已解除章节限制':'已恢复章节限制'); }
 
 const SAMPLE_BANK = { name: "示例：计算机网络 期末题库", subject: "计算机网络", questions: [{ id: "q1", type: "single", stem: "在 OSI 参考模型中，负责为分组选择路由、进行逻辑寻址的是哪一层？", options: [{ key: "A", text: "物理层" }, { key: "B", text: "数据链路层" }, { key: "C", text: "网络层" }, { key: "D", text: "传输层" }], answer: ["C"], explanation: "网络层负责逻辑寻址与路由选择，典型协议是 IP 协议。", source: "original", chapter: "第1章 概述", difficulty: 2 } ] };
 
-loadDB();
 initAuth();
 document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
