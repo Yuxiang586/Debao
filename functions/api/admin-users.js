@@ -6,16 +6,21 @@ export async function onRequestGet(context) {
   
   const token = match[1];
   const email = await QUIZ_KV.get(`session:${token}`);
+  
+  // 记得把这里改成你的管理员邮箱
   const ADMIN_EMAIL = 'caidebao2021@outlook.com';
   if (email !== ADMIN_EMAIL) return new Response('无权限', { status: 403 });
 
   try {
-    // 简易获取所有 user: 开头的键（受限于 KV 无分页，这里假设用户不多，如果多需要引入游标）
-    // 注意：标准 KV 没有 list API，这里为了兼容 EdgeOne 采用简单的全量拉取，或者直接返回测试提示。
-    // 由于 EdgeOne KV 不支持前缀查询，我们需要一个专门存储用户列表的键。
     const listStr = await QUIZ_KV.get('admin:userlist');
     const users = listStr ? JSON.parse(listStr) : [];
-    return new Response(JSON.stringify({ ok: true, users }), { headers: { 'Content-Type': 'application/json' } });
+    
+    // 让最新注册的用户排在最前面
+    users.sort((a, b) => b.createdAt - a.createdAt);
+    
+    return new Response(JSON.stringify({ ok: true, users }), { 
+      headers: { 'Content-Type': 'application/json' } 
+    });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500 });
   }
