@@ -635,13 +635,11 @@ let CURRENT_USER = { role: 'guest', name: '未登录' };
    1. 权限与登录逻辑
    ========================================================= */
 function initAuth() {
-  const urlParams = new URLSearchParams(window.location.search);
-  // 如果带有 ?admin=1 且本地没有登录，直接当作管理员测试
-  if (urlParams.get('admin') === '1' && !localStorage.getItem('quiz_logged_in')) {
-    CURRENT_USER = { role: 'admin', name: '管理员' };
-    localStorage.setItem('quiz_logged_in', '1');
-  } else if (localStorage.getItem('quiz_logged_in')) {
+  // 取消管理员概念，只要登录就是普通用户
+  if (localStorage.getItem('quiz_logged_in')) {
     CURRENT_USER = { role: 'user', name: '学生' };
+  } else {
+    CURRENT_USER = { role: 'guest', name: '未登录' };
   }
   updateUIByRole();
 }
@@ -649,7 +647,7 @@ function initAuth() {
 function updateUIByRole() {
   const isGuest = CURRENT_USER.role === 'guest';
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
-  document.getElementById('role-badge').textContent = CURRENT_USER.role === 'admin' ? '管理员' : '已登录';
+  document.getElementById('role-badge').textContent = '已登录';
   document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : '退出登录';
   renderBankList();
 }
@@ -676,7 +674,7 @@ function closeLoginModal(){
   document.getElementById('login-modal').classList.remove('show');
 }
 
-// 模拟登录（后续替换为 fetch('/api/auth/login')）
+// 模拟登录
 function doMockLogin(){
   const user = document.getElementById('login-user').value.trim();
   const pass = document.getElementById('login-pass').value.trim();
@@ -953,7 +951,7 @@ function peekProg(bank, qid){
 }
 
 /* =========================================================
-   7. 首页渲染 (权限拦截在这里)
+   7. 首页渲染 (所有用户可见删除导出按钮)
    ========================================================= */
 function buildReviewList(bank){
   const out = [];
@@ -1029,7 +1027,6 @@ function renderBankList(){
     const worst = weakestChapter(bank);
     const bid = bank.id;
     const isGuest = CURRENT_USER.role === 'guest';
-    const isAdmin = CURRENT_USER.role === 'admin';
 
     return `<div class="bank-card">
       <div class="bank-name">${esc(bank.name)}</div>
@@ -1062,11 +1059,9 @@ function renderBankList(){
         <button class="btn" ${wrong ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','wrong')">错题重做${wrong ? ' ('+wrong+')' : ''}</button>
         <button class="btn" ${fav ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','fav')">收藏${fav ? ' ('+fav+')' : ''}</button>
         
-        <!-- 仅管理员可见 -->
-        ${isAdmin ? `
+        <!-- 取消管理员限制：所有角色可见导出与删除 -->
         <button class="btn btn-ghost" onclick="exportBank('${bid}')">导出</button>
         <button class="btn btn-ghost danger" onclick="deleteBank('${bid}')">删除</button>
-        ` : ''}
       </div>
       ${isGuest ? `<p style="font-size:12px;color:#8a92a6;margin-top:12px;text-align:right">未登录仅开放顺序练习</p>` : ''}
     </div>`;
@@ -1074,7 +1069,6 @@ function renderBankList(){
 }
 
 function deleteBank(id){
-  if(!requireAuth()) return;
   const b = DB.banks.find(x=>x.id === id);
   if(!b) return;
   if(!confirm('确定删除题库「' + b.name + '」吗？\n练习记录会一起删除，无法恢复。')) return;
@@ -1085,7 +1079,6 @@ function deleteBank(id){
 }
 
 function exportBank(id){
-  if(!requireAuth()) return;
   const b = DB.banks.find(x=>x.id === id);
   if(!b) return;
   const data = {
@@ -1107,7 +1100,7 @@ function exportBank(id){
 }
 
 /* =========================================================
-   8. 导入（游客只能导入1套）
+   8. 导入
    ========================================================= */
 function copyPrompt(){
   const text = AI_PROMPT;
