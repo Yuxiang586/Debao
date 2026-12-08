@@ -201,7 +201,15 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <header class="topbar">
     <h1>📚 期末刷题 <span id="role-badge" class="badge badge-gray" style="display:none;margin-left:8px">已登录</span></h1>
     <button class="btn" id="btn-gen-invite" onclick="generateInvite()" style="display:none;background:#fef3c7;color:#b45309;border-color:#fcd34d">生成邀请码</button>
-    <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
+    <!-- 新增下拉设置菜单 -->
+    <div style="position:relative; display:inline-block;">
+      <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
+      <div id="auth-menu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #e6e8f0; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.1); z-index:100; min-width:120px;">
+        <div id="menu-change-pwd" style="padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid #f0f2f8;" onclick="openPwdModal()">修改密码</div>
+        <div id="menu-admin" style="padding:10px 16px; cursor:pointer; font-size:14px; color:#4f6ef7; display:none;" onclick="openAdminPanel()">管理员后台</div>
+        <div style="padding:10px 16px; cursor:pointer; font-size:14px; color:#ef4444;" onclick="doLogout()">退出登录</div>
+      </div>
+    </div>
     <button class="btn btn-primary" id="btn-admin-import" onclick="goImport()">+ 导入题库</button>
   </header>
   <main>
@@ -210,6 +218,25 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <span id="bank-count" class="muted"></span>
     </div>
     <div id="bank-list"></div>
+  </main>
+</section>
+
+<!-- 管理员后台页面 -->
+<section id="page-admin" class="page">
+  <header class="topbar">
+    <button class="btn btn-ghost" onclick="goHome()">← 返回</button>
+    <h1>管理员后台</h1>
+  </header>
+  <main>
+    <div class="card">
+      <h2>👥 用户注册列表</h2>
+      <table class="report-table" id="admin-user-table">
+        <thead><tr><th>邮箱账号</th><th>状态</th></tr></thead>
+        <tbody id="admin-user-tbody">
+          <tr><td colspan="2" class="muted" style="text-align:center">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </main>
 </section>
 
@@ -385,7 +412,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 邀请码展示弹窗 -->
 <div class="modal-mask" id="invite-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">生成成功</div>
@@ -400,12 +426,29 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
+<!-- 修改密码弹窗 -->
+<div class="modal-mask" id="pwd-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">修改密码</div>
+    <div class="modal-body" style="padding:20px 24px">
+      <input type="password" id="old-pass" class="login-input" placeholder="请输入旧密码">
+      <input type="password" id="new-pass" class="login-input" placeholder="请输入新密码">
+      <input type="password" id="new-pass-confirm" class="login-input" placeholder="确认新密码">
+      <div id="pwd-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closePwdModal()">取消</button>
+      <button class="btn btn-primary" id="btn-submit-pwd" onclick="submitNewPassword()">确认修改</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const STORE_KEY = 'final_quiz_bank_v1';
 const DAY = 86400000;
 const TYPE_LABEL = { single:'单选题', multiple:'多选题', judge:'判断题', fill:'填空题', essay:'简答题' };
 const ERROR_TYPES = ['概念不清','计算失误','审题偏差','记忆混淆'];
-// ！！！请把这里改成你自己的管理员邮箱！！！
+// ！！！管理员邮箱！！！
 const ADMIN_EMAIL = 'caidebao2021@outlook.com';
 
 const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题库的原始内容（Word/PDF 复制的文字、图片识别文字、老师划的重点题等）发给你。请你把它们整理成下面规定的统一 JSON 格式。
@@ -485,7 +528,7 @@ async function initAuth() {
     const res = await fetch('/api/me');
     if (res.ok) {
       const data = await res.json();
-      CURRENT_USER = { role: 'user', name: data.email };
+      CURRENT_USER = { role: data.email === ADMIN_EMAIL ? 'admin' : 'user', name: data.email };
     } else {
       CURRENT_USER = { role: 'guest', name: '未登录' };
     }
@@ -498,16 +541,169 @@ async function initAuth() {
 
 function updateUIByRole() {
   const isGuest = CURRENT_USER.role === 'guest';
+  const isAdmin = CURRENT_USER.role === 'admin';
+
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
-  document.getElementById('role-badge').textContent = isGuest ? '' : CURRENT_USER.name;
-  document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : '退出登录';
+  document.getElementById('role-badge').textContent = isGuest ? '' : (isAdmin ? '管理员' : CURRENT_USER.name);
   
-  // 判断是否显示生成邀请码按钮
-  const isAdmin = !isGuest && CURRENT_USER.name === ADMIN_EMAIL;
   document.getElementById('btn-gen-invite').style.display = isAdmin ? 'inline-block' : 'none';
+  document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : (isAdmin ? '账号 (管理员)' : CURRENT_USER.name);
+  
+  // 下拉菜单
+  document.getElementById('menu-change-pwd').style.display = isGuest ? 'none' : 'block';
+  document.getElementById('menu-admin').style.display = isAdmin ? 'block' : 'none';
 
   renderBankList();
 }
+
+function toggleAuthMenu() {
+  const menu = document.getElementById('auth-menu');
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+}
+
+// 点击空白关闭菜单
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('auth-menu');
+  const btn = document.getElementById('btn-auth');
+  if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+});
+
+// 修改 handleAuthClick 逻辑
+document.getElementById('btn-auth').onclick = (e) => {
+  e.stopPropagation();
+  if (CURRENT_USER.role === 'guest') {
+    document.getElementById('login-modal').classList.add('show');
+    switchAuthTab('login');
+  } else {
+    toggleAuthMenu();
+  }
+};
+
+function doLogout() {
+  document.getElementById('auth-menu').style.display = 'none';
+  document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  CURRENT_USER = { role: 'guest', name: '未登录' };
+  DB = { banks: [] };
+  updateUIByRole();
+  loadDB(); 
+  goHome();
+  toast('已退出登录');
+}
+
+/* ================== 新增：修改密码 ================== */
+function openPwdModal() {
+  document.getElementById('auth-menu').style.display = 'none';
+  document.getElementById('pwd-modal').classList.add('show');
+  document.getElementById('old-pass').value = '';
+  document.getElementById('new-pass').value = '';
+  document.getElementById('new-pass-confirm').value = '';
+  document.getElementById('pwd-msg').textContent = '';
+}
+
+function closePwdModal() {
+  document.getElementById('pwd-modal').classList.remove('show');
+}
+
+async function submitNewPassword() {
+  const oldPass = document.getElementById('old-pass').value.trim();
+  const newPass = document.getElementById('new-pass').value.trim();
+  const confirm = document.getElementById('new-pass-confirm').value.trim();
+  const msg = document.getElementById('pwd-msg');
+  const btn = document.getElementById('btn-submit-pwd');
+
+  if (!oldPass || !newPass) { msg.textContent = '请填写完整'; return; }
+  if (newPass !== confirm) { msg.textContent = '两次新密码输入不一致'; return; }
+
+  btn.disabled = true;
+  msg.style.color = '#4f6ef7';
+  msg.textContent = '正在提交...';
+
+  try {
+    const res = await fetch('/api/update-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      toast('密码修改成功，请重新登录');
+      closePwdModal();
+      doLogout();
+    } else {
+      msg.style.color = '#ef4444';
+      msg.textContent = data.error || '修改失败';
+    }
+  } catch (e) {
+    msg.style.color = '#ef4444';
+    msg.textContent = '网络错误';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ================== 新增：管理员后台 ================== */
+async function openAdminPanel() {
+  document.getElementById('auth-menu').style.display = 'none';
+  showPage('page-admin');
+  const tbody = document.getElementById('admin-user-tbody');
+  tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center">加载中...</td></tr>';
+  
+  try {
+    const res = await fetch('/api/admin-users');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center">暂无注册用户</td></tr>';
+      } else {
+        tbody.innerHTML = data.users.map(u => `<tr><td>${esc(u.email)}</td><td style="color:#16a34a">已注册</td></tr>`).join('');
+      }
+    } else {
+      tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center;color:#ef4444">拉取失败，请检查权限或后端接口</td></tr>';
+    }
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="2" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>';
+  }
+}
+
+/* ================== 新增：导出错题 ================== */
+function exportWrongQuestions(bankId) {
+  const bank = DB.banks.find(b => b.id === bankId);
+  if (!bank) return;
+  
+  const wrongQs = bank.questions.filter(q => {
+    const p = peekProg(bank, q.id);
+    return p && p.last === 'wrong';
+  });
+
+  if (wrongQs.length === 0) {
+    toast('当前题库没有错题');
+    return;
+  }
+
+  let content = `# ${bank.name} - 错题集\n\n`;
+  wrongQs.forEach((q, idx) => {
+    content += `## 第 ${idx + 1} 题 (${TYPE_LABEL[q.type] || '题目'})\n`;
+    content += `${q.stem}\n\n`;
+    if (q.options && q.options.length) {
+      q.options.forEach(o => content += `- ${o.key}. ${o.text}\n`);
+    }
+    content += `\n**正确答案**：${answerDisplay(q)}\n`;
+    if (q.explanation) content += `**解析**：${q.explanation}\n`;
+    content += `\n---\n\n`;
+  });
+
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${bank.name}-错题本.md`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('错题本已导出');
+}
+
+/* ================== 原有系统逻辑 ================== */
 
 // 生成邀请码交互
 async function generateInvite() {
@@ -534,21 +730,6 @@ function copyInviteCode() {
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(code).then(()=>toast('邀请码已复制')).catch(()=>fallbackCopy(code));
   }else fallbackCopy(code);
-}
-
-function handleAuthClick() {
-  if (CURRENT_USER.role !== 'guest') {
-    document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    CURRENT_USER = { role: 'guest', name: '未登录' };
-    DB = { banks: [] };
-    updateUIByRole();
-    loadDB(); 
-    goHome();
-    toast('已退出登录');
-  } else {
-    document.getElementById('login-modal').classList.add('show');
-    switchAuthTab('login');
-  }
 }
 
 function closeLoginModal(){
@@ -662,9 +843,7 @@ async function loadDB(){
           });
         }
       } else if (res.status === 401) {
-        document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-        CURRENT_USER = { role: 'guest', name: '未登录' };
-        updateUIByRole();
+        doLogout();
       }
     } catch (e) {
       toast('加载云端题库失败');
@@ -916,7 +1095,9 @@ function renderBankList(){
         <button class="btn" ${due ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','review')">今日复习${due ? ' ('+due+')' : ''}</button>
         <button class="btn" ${wrong ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','wrong')">错题重做${wrong ? ' ('+wrong+')' : ''}</button>
         <button class="btn" ${fav ? '' : 'disabled'} onclick="if(requireAuth()) startQuiz('${bid}','fav')">收藏${fav ? ' ('+fav+')' : ''}</button>
-        <button class="btn btn-ghost" onclick="exportBank('${bid}')">导出</button>
+        <!-- 新增导出错题按钮 -->
+        <button class="btn" onclick="exportWrongQuestions('${bid}')" ${wrong ? '' : 'disabled'}>导出错题</button>
+        <button class="btn btn-ghost" onclick="exportBank('${bid}')">导出题库</button>
         <button class="btn btn-ghost danger" onclick="deleteBank('${bid}')">删除</button>
       </div>
       ${isGuest ? `<p style="font-size:12px;color:#8a92a6;margin-top:12px;text-align:right">未登录仅开放顺序练习</p>` : ''}
@@ -1355,7 +1536,7 @@ initAuth();
 document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
 document.addEventListener('keydown', e => {
-  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closeInviteModal(); } return; }
+  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closeInviteModal(); closePwdModal(); } return; }
   if(document.getElementById('page-recall').classList.contains('active')){ if(e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); recallNext(); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); recallPrev(); } else if(e.key === ' '){ e.preventDefault(); toggleRecallAnswer(); } return; }
   if(document.getElementById('page-exam').classList.contains('active')){ if(!E || E.submitted) return; if(e.target.tagName === 'TEXTAREA') return; if(e.key === 'ArrowRight'){ e.preventDefault(); examNext(); return; } if(e.key === 'ArrowLeft'){ e.preventDefault(); examPrev(); return; } const q = E.bank.questions[E.list[E.pos]]; if(q && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); examPick(k); } } return; }
   if(!document.getElementById('page-quiz').classList.contains('active')) return;
