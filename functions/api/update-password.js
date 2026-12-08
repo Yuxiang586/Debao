@@ -11,7 +11,13 @@ export async function onRequestPost(context) {
   try {
     const body = await request.json();
     const { oldPassword, newPassword } = body;
+    
     if (!oldPassword || !newPassword) throw new Error('参数不完整');
+    
+    // 后端密码规范校验
+    if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(newPassword)) {
+      return new Response(JSON.stringify({ ok: false, error: '新密码至少6位，且必须包含字母和数字' }), { status: 400 });
+    }
 
     const userKey = `user:${email}`;
     const userStr = await QUIZ_KV.get(userKey);
