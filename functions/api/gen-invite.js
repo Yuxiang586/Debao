@@ -12,7 +12,7 @@ export async function onRequestGet(context) {
   const email = await QUIZ_KV.get(`session:${token}`);
   
   // 2. 校验管理员身份（请把这里改成你自己的管理员邮箱）
-  const ADMIN_EMAIL = 'admin@test.com'; 
+  const ADMIN_EMAIL = 'caidebao2021@outlook.com'; 
   if (email !== ADMIN_EMAIL) {
     return new Response(JSON.stringify({ ok: false, error: '无权限操作' }), { status: 403 });
   }
