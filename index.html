@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>期末刷题 · 智能题库练习系统</title>
 <style>
-/* 此处省略 CSS，与上一版完全一致 */
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f4f5f9;color:#1f2430;-webkit-font-smoothing:antialiased;font-size:15px;}
 .page{display:none;min-height:100vh;flex-direction:column}
@@ -201,6 +200,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 <section id="page-home" class="page active">
   <header class="topbar">
     <h1>📚 期末刷题 <span id="role-badge" class="badge badge-gray" style="display:none;margin-left:8px">已登录</span></h1>
+    <button class="btn" id="btn-gen-invite" onclick="generateInvite()" style="display:none;background:#fef3c7;color:#b45309;border-color:#fcd34d">生成邀请码</button>
     <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
     <button class="btn btn-primary" id="btn-admin-import" onclick="goImport()">+ 导入题库</button>
   </header>
@@ -364,7 +364,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 真实登录/注册模态框 (增加了确认密码) -->
 <div class="modal-mask" id="login-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">
@@ -375,9 +374,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <p class="muted" style="text-align:center;margin-bottom:16px">登录后题库将同步至云端，支持多设备共享。</p>
       <input type="text" id="login-user" class="login-input" placeholder="邮箱 / 账号">
       <input type="password" id="login-pass" class="login-input" placeholder="密码">
-      <!-- 新增：确认密码 -->
       <input type="password" id="login-pass-confirm" class="login-input" placeholder="确认密码" style="display:none">
-      <!-- 新增：邀请码 -->
       <input type="text" id="login-invite" class="login-input" placeholder="邀请码 (注册必填)" style="display:none">
       <div id="login-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
     </div>
@@ -388,11 +385,28 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
+<!-- 邀请码展示弹窗 -->
+<div class="modal-mask" id="invite-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">生成成功</div>
+    <div class="modal-body" style="padding:20px 24px;text-align:center">
+      <p class="muted" style="margin-bottom:16px">请将以下邀请码发送给要注册的用户，每个邀请码只能使用一次。</p>
+      <div id="new-invite-code" style="font-size:28px;font-weight:700;color:#4f6ef7;letter-spacing:2px;padding:16px;background:#f0f2f8;border-radius:12px;margin-bottom:20px;user-select:all"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeInviteModal()">关闭</button>
+      <button class="btn btn-primary" onclick="copyInviteCode()">复制邀请码</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const STORE_KEY = 'final_quiz_bank_v1'; // 仅游客使用
+const STORE_KEY = 'final_quiz_bank_v1';
 const DAY = 86400000;
 const TYPE_LABEL = { single:'单选题', multiple:'多选题', judge:'判断题', fill:'填空题', essay:'简答题' };
 const ERROR_TYPES = ['概念不清','计算失误','审题偏差','记忆混淆'];
+// ！！！请把这里改成你自己的管理员邮箱！！！
+const ADMIN_EMAIL = 'admin@test.com';
 
 const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题库的原始内容（Word/PDF 复制的文字、图片识别文字、老师划的重点题等）发给你。请你把它们整理成下面规定的统一 JSON 格式。
 
@@ -466,7 +480,6 @@ const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题�
 let CURRENT_USER = { role: 'guest', name: '未登录' };
 let AUTH_MODE = 'login';
 
-// 初始化：向后端查询当前登录状态并加载题库
 async function initAuth() {
   try {
     const res = await fetch('/api/me');
@@ -488,12 +501,43 @@ function updateUIByRole() {
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
   document.getElementById('role-badge').textContent = isGuest ? '' : CURRENT_USER.name;
   document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : '退出登录';
+  
+  // 判断是否显示生成邀请码按钮
+  const isAdmin = !isGuest && CURRENT_USER.name === ADMIN_EMAIL;
+  document.getElementById('btn-gen-invite').style.display = isAdmin ? 'inline-block' : 'none';
+
   renderBankList();
+}
+
+// 生成邀请码交互
+async function generateInvite() {
+  try {
+    const res = await fetch('/api/gen-invite');
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      document.getElementById('new-invite-code').textContent = data.inviteCode;
+      document.getElementById('invite-modal').classList.add('show');
+    } else {
+      toast(data.error || '生成失败');
+    }
+  } catch (e) {
+    toast('网络错误');
+  }
+}
+
+function closeInviteModal() {
+  document.getElementById('invite-modal').classList.remove('show');
+}
+
+function copyInviteCode() {
+  const code = document.getElementById('new-invite-code').textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(()=>toast('邀请码已复制')).catch(()=>fallbackCopy(code));
+  }else fallbackCopy(code);
 }
 
 function handleAuthClick() {
   if (CURRENT_USER.role !== 'guest') {
-    // 清理 Cookie 并退出
     document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     CURRENT_USER = { role: 'guest', name: '未登录' };
     DB = { banks: [] };
@@ -593,14 +637,10 @@ function requireAuth(featureName){
   return true;
 }
 
-/* =========================================================
-   数据层：本地存储(游客) & 云端请求(登录用户)
-   ========================================================= */
 let DB = { banks: [] };
 
 async function loadDB(){
   if (CURRENT_USER.role === 'guest') {
-    // 游客：从本地读
     try{
       const raw = localStorage.getItem(STORE_KEY);
       if(raw){
@@ -609,14 +649,11 @@ async function loadDB(){
       }
     }catch(e){ console.warn('读取本地数据失败', e); }
   } else {
-    // 登录用户：从云端读题库，并合并本地进度
     try {
       const res = await fetch('/api/banks');
       if (res.ok) {
         const data = await res.json();
         DB = { banks: data.banks || [] };
-        
-        // 读取浏览器缓存里的进度，绑定到当前用户
         const localProg = localStorage.getItem(`progress_${CURRENT_USER.name}`);
         if (localProg) {
           const progObj = JSON.parse(localProg);
@@ -625,7 +662,6 @@ async function loadDB(){
           });
         }
       } else if (res.status === 401) {
-        // Token 过期，自动登出
         document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
         CURRENT_USER = { role: 'guest', name: '未登录' };
         updateUIByRole();
@@ -651,13 +687,11 @@ async function deleteBankFromCloud(id) {
   if (!res.ok) throw new Error('云端删除失败');
 }
 
-// 游客存储库 or 登录用户存本地进度
 function saveLocalData(){
   if (CURRENT_USER.role === 'guest') {
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
     catch(e){ alert('保存失败：浏览器存储空间可能已满'); }
   } else {
-    // 登录用户：只把 progress 存在本地，避免每次都写云端
     const progObj = {};
     DB.banks.forEach(b => { progObj[b.id] = b.progress; });
     try{ localStorage.setItem(`progress_${CURRENT_USER.name}`, JSON.stringify(progObj)); }
@@ -667,9 +701,6 @@ function saveLocalData(){
 
 function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
 
-/* =========================================================
-   工具函数
-   ========================================================= */
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function jsStr(s){ return encodeURIComponent(String(s == null ? '' : s)).replace(/'/g, '%27'); }
 let toastTimer;
@@ -700,9 +731,6 @@ function goImport(){
 }
 function anyModalOpen(){ return !!document.querySelector('.modal-mask.show'); }
 
-/* =========================================================
-   记忆调度
-   ========================================================= */
 function updateSchedule(p, ok){
   if(ok){
     p.ease = Math.min(2.5, (p.ease || 2.5) + 0.1);
@@ -717,9 +745,6 @@ function updateSchedule(p, ok){
 }
 function isDue(p){ return !!(p && !p.mastered && p.nextReview && p.nextReview <= Date.now()); }
 
-/* =========================================================
-   题库解析
-   ========================================================= */
 function normalizeOptions(opts){
   if(!opts) return [];
   if(Array.isArray(opts)){
@@ -965,19 +990,17 @@ async function handleImport(){
   
   if(CURRENT_USER.role === 'guest' && banks.length > 1){ banks.length = 1; toast('游客仅可导入一套题库'); }
   
-  // 保存逻辑
   if (CURRENT_USER.role === 'guest') {
     DB.banks.push(...banks);
     saveLocalData();
   } else {
-    // 云端保存
     msgEl.textContent = '正在上传到云端...';
     msgEl.className = 'msg show ok';
     try {
       for (const b of banks) {
         await addBankToCloud(b);
       }
-      await loadDB(); // 重新拉取云端数据以更新列表
+      await loadDB(); 
     } catch (e) {
       setMsg(msgEl, '云端保存失败，请检查网络', 'err');
       return;
@@ -1332,7 +1355,7 @@ initAuth();
 document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
 document.addEventListener('keydown', e => {
-  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); } return; }
+  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closeInviteModal(); } return; }
   if(document.getElementById('page-recall').classList.contains('active')){ if(e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); recallNext(); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); recallPrev(); } else if(e.key === ' '){ e.preventDefault(); toggleRecallAnswer(); } return; }
   if(document.getElementById('page-exam').classList.contains('active')){ if(!E || E.submitted) return; if(e.target.tagName === 'TEXTAREA') return; if(e.key === 'ArrowRight'){ e.preventDefault(); examNext(); return; } if(e.key === 'ArrowLeft'){ e.preventDefault(); examPrev(); return; } const q = E.bank.questions[E.list[E.pos]]; if(q && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); examPick(k); } } return; }
   if(!document.getElementById('page-quiz').classList.contains('active')) return;
