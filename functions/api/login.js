@@ -1,37 +1,38 @@
 export async function onRequestPost(context) {
   const { request } = context;
-  
   try {
-    const body = await request.json();
-    const { email, password } = body;
+    const { email, password } = await request.json();
+    if (!email || !password) throw new Error('请填写邮箱和密码');
 
-    if (!email || !password) {
-      return new Response(JSON.stringify({ ok: false, error: '请填写邮箱和密码' }), { status: 400 });
+    const failKey = `fail:${email}`;
+    let failData = await QUIZ_KV.get(failKey, { type: 'json' }) || { count: 0, lockUntil: 0 };
+
+    if (failData.lockUntil > Date.now()) {
+      const hours = Math.ceil((failData.lockUntil - Date.now()) / 3600000);
+      return new Response(JSON.stringify({ ok: false, error: `密码错误次数过多，请 ${hours} 小时后再试` }), { status: 429 });
     }
 
-    // 1. 查找用户
-    const userKey = `user:${email}`;
-    const userStr = await QUIZ_KV.get(userKey);
-    
+    const userStr = await QUIZ_KV.get(`user:${email}`);
     if (!userStr) {
+      failData.count++;
+      if (failData.count >= 5) failData.lockUntil = Date.now() + 24 * 3600000;
+      await QUIZ_KV.put(failKey, JSON.stringify(failData), { expirationTtl: 86400 });
       return new Response(JSON.stringify({ ok: false, error: '账号或密码错误' }), { status: 400 });
     }
 
     const userData = JSON.parse(userStr);
-
-    // 2. 校验密码
     if (userData.password !== btoa(password)) {
+      failData.count++;
+      if (failData.count >= 5) failData.lockUntil = Date.now() + 24 * 3600000;
+      await QUIZ_KV.put(failKey, JSON.stringify(failData), { expirationTtl: 86400 });
       return new Response(JSON.stringify({ ok: false, error: '账号或密码错误' }), { status: 400 });
     }
 
-    // 3. 生成一个简易的 Token (实际应用中应使用 JWT)
+    await QUIZ_KV.delete(failKey);
     const token = btoa(`${email}:${Date.now()}`);
-    
-    // 可以把 Token 存到 KV 里，用于后续校验（可选）
-    await QUIZ_KV.put(`session:${token}`, email, { expirationTtl: 86400 * 7 }); // 7天过期
+    await QUIZ_KV.put(`session:${token}`, email, { expirationTtl: 86400 * 7 });
 
-    // 4. 返回成功，并设置 HttpOnly Cookie
-    return new Response(JSON.stringify({ ok: true, message: '登录成功' }), {
+    return new Response(JSON.stringify({ ok: true, username: userData.username || '未命名' }), {
       headers: {
         'Content-Type': 'application/json',
         'Set-Cookie': `auth_token=${token}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`
