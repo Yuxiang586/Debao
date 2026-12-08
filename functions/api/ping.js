@@ -1,19 +1,9 @@
 export async function onRequest(context) {
-  const { QUIZ_KV } = context.env;
-  
-  // 1. 检查 KV 是否绑定成功
-  if (!QUIZ_KV) {
-    return new Response(JSON.stringify({ ok: false, error: 'QUIZ_KV 未绑定，请检查控制台设置' }), {
-      headers: { 'Content-Type': 'application/json' }
-    });
-  }
-
+  // 直接使用全局变量 QUIZ_KV，而不是 context.env.QUIZ_KV
   try {
-    // 2. 尝试写入一条测试数据
     const testKey = 'test:hello';
+    // 注意：这里直接调用 QUIZ_KV
     await QUIZ_KV.put(testKey, 'EdgeOne KV works!');
-    
-    // 3. 尝试读取刚才写入的数据
     const value = await QUIZ_KV.get(testKey);
     
     return new Response(JSON.stringify({ ok: true, value }), {
