@@ -26,7 +26,6 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .btn-no:hover{background:#dc2626}
 .muted{color:#8a92a6;font-size:13px}
 
-/* 提示条 */
 .notice-banner{background:#eef2ff;color:#4f6ef7;padding:10px 18px;font-size:13px;text-align:center;font-weight:500;border-bottom:1px solid #e0e7ff;display:none;}
 
 .home-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -50,12 +49,10 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .empty .big{font-size:44px;margin-bottom:14px}
 .empty p{margin-bottom:8px;line-height:1.7}
 
-/* 进度同步按钮区 */
 .sync-bar{display:flex;gap:10px;margin-bottom:16px;}
 .sync-bar .btn{flex:1;background:#fff;border:1px solid #4f6ef7;color:#4f6ef7;padding:10px;font-weight:600;font-size:14px;}
 .sync-bar .btn:hover{background:#f0f4ff;}
 
-/* 导入页 */
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h2 .step{width:22px;height:22px;border-radius:50%;background:#4f6ef7;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
@@ -71,12 +68,10 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .msg.ok{background:#f0fdf4;color:#15803d}
 .msg.err{background:#fef2f2;color:#b91c1c}
 
-/* 导入进度条 */
 .import-progress-wrap{height:6px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:12px;display:none;}
 .import-progress-wrap.show{display:block;}
 #import-progress-bar{height:100%;background:linear-gradient(90deg,#4f6ef7,#7c92ff);width:0;transition:width .2s;}
 
-/* 答题UI */
 .quiz-topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e8f0;position:sticky;top:0;z-index:20;}
 .icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:#f0f2f8;color:#5a6478;font-size:16px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:#e4e7f2}
@@ -129,7 +124,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .quiz-footer .btn{flex:1;padding:12px;font-size:15px;font-weight:500}
 .quiz-footer .btn-sheet{flex:0 0 76px;font-size:14px}
 
-/* 结果/报告页 */
 .result-card{background:#fff;border-radius:20px;padding:40px 24px;text-align:center;box-shadow:0 4px 24px rgba(30,40,80,.08);margin-top:20px;}
 .result-emoji{font-size:52px;margin-bottom:12px}
 .result-score{font-size:56px;font-weight:800;color:#4f6ef7;line-height:1;letter-spacing:-2px}
@@ -164,7 +158,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .chapter-bar div{height:100%;background:#22c55e;width:0;transition:width .25s}
 .chapter-state{font-size:12.5px;font-weight:600;flex:none;text-align:center;min-width:60px}
 
-/* 模态框 */
 .modal-mask{position:fixed;inset:0;background:rgba(20,24,40,.5);z-index:300;display:none;align-items:flex-end;justify-content:center;}
 .modal-mask.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .25s;}
@@ -175,7 +168,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .modal-footer{padding:14px 20px 20px;display:flex;gap:12px}
 .modal-footer .btn{flex:1;padding:12px;font-size:15px}
 
-/* 范围选择 */
 .scope-switch{display:flex;gap:8px;background:#f0f2f8;padding:4px;border-radius:12px;margin-bottom:16px}
 .scope-tab{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-size:14px;cursor:pointer;font-family:inherit;color:#5a6478;font-weight:500;transition:.15s}
 .scope-tab.active{background:#fff;color:#4f6ef7;box-shadow:0 1px 4px rgba(30,40,80,.1)}
@@ -190,7 +182,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .num-input{width:90px;padding:9px 12px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;}
 .num-input:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
 
-/* 答题卡 */
 .sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:12px}
 .sheet-cell{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px solid #e6e8f0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;color:#5a6478;transition:.12s;font-family:inherit;padding:0;}
 .sheet-cell:hover{border-color:#c3cdf5;background:#f8f9ff}
@@ -206,7 +197,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .dot.right{background:#dcfce7;border:1px solid #22c55e}
 .dot.wrong{background:#fee2e2;border:1px solid #ef4444}
 
-/* 模拟考全局浏览 */
 .exam-overview{margin-top:18px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .exam-ov-head{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:8px}
 .exam-ov-item{border:1px solid #eef0f6;border-radius:12px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff;}
@@ -219,7 +209,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .ov-stem{font-size:13.5px;line-height:1.7;color:#3b4252;white-space:pre-wrap;word-break:break-word}
 .ov-ans{font-size:12.5px;color:#8a92a6;margin-top:6px;word-break:break-word}
 
-/* 登录/密码输入框 */
 .login-input{width:100%;padding:12px;border:1px solid #e6e8f0;border-radius:10px;margin-bottom:12px;font-size:14px;outline:none}
 .login-input:focus{border-color:#4f6ef7;}
 #toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:rgba(30,34,51,.92);color:#fff;padding:11px 22px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.28s;z-index:999;white-space:nowrap;}
@@ -230,7 +219,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 </head>
 <body>
 
-<!-- 公告横幅 -->
 <div id="notice-banner" class="notice-banner"></div>
 
 <section id="page-home" class="page active">
@@ -271,6 +259,15 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <h2>📢 全站公告设置</h2>
       <textarea id="admin-notice-input" class="import-textarea" style="height:80px;font-family:inherit;margin-bottom:10px;" placeholder="输入要发布的公告（留空则清除）"></textarea>
       <button class="btn btn-primary" onclick="saveNotice()">保存公告</button>
+    </div>
+    <div class="card">
+      <h2>🔑 待发送验证码队列</h2>
+      <table class="report-table" id="admin-verify-table">
+        <thead><tr><th>邮箱</th><th>验证码</th><th>申请时间</th><th>操作</th></tr></thead>
+        <tbody id="admin-verify-tbody">
+          <tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="card">
       <h2>👥 用户注册列表</h2>
@@ -376,7 +373,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <h1 id="chapters-title">章节闯关</h1>
   </header>
   <main>
-    <!-- 按钮上移 -->
     <div style="margin-bottom:14px;text-align:right">
       <button class="btn btn-ghost" id="btn-force-unlock" onclick="toggleForceUnlock()"></button>
     </div>
@@ -390,7 +386,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <main><div id="result-content"></div></main>
 </section>
 
-<!-- 各种模态框 -->
+<!-- 模态框 -->
 <div class="modal-mask" id="scope-modal">
   <div class="modal-box">
     <div class="modal-title" id="scope-title">选择练习范围</div>
@@ -456,8 +452,15 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <input type="text" id="login-user" class="login-input" placeholder="邮箱 / 账号">
       <input type="text" id="login-username" class="login-input" placeholder="您的用户名 (如: 张三)" style="display:none">
       <input type="password" id="login-pass" class="login-input" placeholder="密码">
+      <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#8a92a6;display:none" id="register-pwd-hint">* 密码需至少6位，且包含字母和数字</p>
+      
+      <!-- 验证码输入区 -->
+      <div id="verify-code-wrap" style="display:none; display:flex; gap:10px; margin-bottom:12px;">
+        <input type="text" id="login-verify-code" class="login-input" style="margin-bottom:0; flex:1;" placeholder="验证码">
+        <button class="btn" id="btn-request-code" onclick="requestCode()" style="white-space:nowrap; padding:0 14px;">获取验证码</button>
+      </div>
+      
       <input type="password" id="login-pass-confirm" class="login-input" placeholder="确认密码" style="display:none">
-      <input type="text" id="login-invite" class="login-input" placeholder="邀请码 (注册必填)" style="display:none">
       <div id="login-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
     </div>
     <div class="modal-footer">
@@ -467,26 +470,14 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<div class="modal-mask" id="invite-modal">
-  <div class="modal-box">
-    <div class="modal-title" style="text-align:center;padding-top:24px">生成成功</div>
-    <div class="modal-body" style="padding:20px 24px;text-align:center">
-      <p class="muted" style="margin-bottom:16px">请将以下邀请码发送给要注册的用户。</p>
-      <div id="new-invite-code" style="font-size:28px;font-weight:700;color:#4f6ef7;letter-spacing:2px;padding:16px;background:#f0f2f8;border-radius:12px;margin-bottom:20px;user-select:all"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn" onclick="closeInviteModal()">关闭</button>
-      <button class="btn btn-primary" onclick="copyInviteCode()">复制邀请码</button>
-    </div>
-  </div>
-</div>
-
+<!-- 修改密码弹窗 -->
 <div class="modal-mask" id="pwd-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">修改密码</div>
     <div class="modal-body" style="padding:20px 24px">
       <input type="password" id="old-pass" class="login-input" placeholder="请输入旧密码">
       <input type="password" id="new-pass" class="login-input" placeholder="请输入新密码">
+      <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#8a92a6">* 密码需至少6位，且包含字母和数字</p>
       <input type="password" id="new-pass-confirm" class="login-input" placeholder="确认新密码">
       <div id="pwd-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
     </div>
@@ -504,14 +495,82 @@ const TYPE_LABEL = { single:'单选题', multiple:'多选题', judge:'判断题'
 const ERROR_TYPES = ['概念不清','计算失误','审题偏差','记忆混淆'];
 const ADMIN_EMAIL = 'caidebao2021@outlook.com';
 
-const AI_PROMPT = `你是一名专业的题库整理助手... (为节省篇幅省略，实际使用请保持原文)`;
+// 完整版 AI Prompt
+const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题库的原始内容（Word/PDF 复制的文字、图片识别文字、老师划的重点题等）发给你。请你把它们整理成下面规定的统一 JSON 格式。
+
+【硬性要求】
+1. 只输出一个合法的 JSON 对象，不要输出任何解释、开场白、总结。
+2. 不要用 Markdown 代码块包裹（不要出现 \`\`\`json 和 \`\`\`）。
+3. JSON 必须能被 JSON.parse 直接解析。
+
+【输出结构】
+{
+  "name": "题库名称（课程名 + 范围，例如：高等数学（上）期末题库）",
+  "subject": "课程名",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "stem": "题干内容，不要包含题号和选项",
+      "options": [
+        { "key": "A", "text": "选项内容" },
+        { "key": "B", "text": "选项内容" }
+      ],
+      "answer": ["A"],
+      "explanation": "解析，说明为什么选这个",
+      "source": "original",
+      "chapter": "所属章节（可留空）",
+      "difficulty": 3
+    }
+  ]
+}
+
+【字段规则】
+1. type 只能是以下五种之一：
+   - "single"   单选题
+   - "multiple" 多选题
+   - "judge"    判断题
+   - "fill"     填空题
+   - "essay"    简答题 / 论述题 / 计算题
+2. options 字段：
+   - single / multiple 必须有选项，key 从 A 开始依次编号
+   - judge 固定写成 [{"key":"A","text":"正确"},{"key":"B","text":"错误"}]
+   - fill / essay 的 options 写成空数组 []
+3. answer 一律是字符串数组：
+   - 单选：["A"]
+   - 多选：["A","C"]
+   - 判断：["A"] 表示正确，["B"] 表示错误
+   - 填空：按空的顺序给出，例如 ["2","π/2"]；只有一个空就是 ["xxx"]
+   - 简答/计算：第一个元素放完整参考答案，如有多个要点可分条放进数组
+4. source 字段（重要）：
+   - 原题自带答案 → 填 "original"
+   - 原题没有答案、答案残缺或明显错误 → 你必须根据学科知识补出正确答案和解析，填 "ai"
+   - 凡是 source 为 "ai" 的题，explanation 里要写明你的推断依据
+5. explanation：有原解析就精简保留；没有就自己写，控制在 80 字以内，说清考点。
+6. stem：只保留题干本身，去掉"1."、"（1）"这类题号，不要把选项内容混进题干。
+7. 数学公式使用 LaTeX 行内语法，例如 $\\int_0^1 x^2 dx$；不要输出图片、不要用特殊字符画公式。
+8. 不要遗漏题目，不要合并题目，不要自己编造原题库里没有的题。
+9. id 从 "q1" 开始顺序编号，保证唯一。
+10. chapter 字段尽量填写，这样刷题系统才能生成章节闯关和按章节练习。
+
+【处理流程】
+第一步：通读我提供的全部内容，判断总题数和题型分布。
+第二步：逐题转换。遇到没有答案的题，按第 4 条规则补全。
+第三步：输出前自检：
+  - JSON 是否合法（引号、逗号是否正确）
+  - 每道题是否都有 stem 和 answer
+  - 选择题的每个 answer 值是否都能在 options 的 key 中找到
+  - judge 题的 answer 是否只有 "A" 或 "B"
+第四步：只输出最终的 JSON。
+
+现在开始，我会在下面发送题库内容。`;
 
 let CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
 let AUTH_MODE = 'login';
+let codeCountdownTimer = null;
 
 async function initAuth() {
   try {
-    // 获取公告
     fetch('/api/notice').then(r => r.json()).then(d => {
       if(d.ok && d.text) {
         const banner = document.getElementById('notice-banner');
@@ -541,7 +600,8 @@ function updateUIByRole() {
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
   document.getElementById('role-badge').textContent = isGuest ? '' : (isAdmin ? '管理员' : CURRENT_USER.username);
   
-  document.getElementById('btn-gen-invite').style.display = isAdmin ? 'inline-block' : 'none';
+  document.getElementById('btn-gen-invite').style.display = 'none'; // 废弃邀请码按钮
+  
   document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : (isAdmin ? '管理员' : CURRENT_USER.username);
   document.getElementById('sync-bar').style.display = isGuest ? 'none' : 'flex';
   
@@ -583,7 +643,10 @@ function doLogout() {
   toast('已退出登录');
 }
 
-function closeLoginModal(){ document.getElementById('login-modal').classList.remove('show'); }
+function closeLoginModal(){ 
+  document.getElementById('login-modal').classList.remove('show'); 
+  if(codeCountdownTimer) { clearInterval(codeCountdownTimer); codeCountdownTimer = null; }
+}
 
 function switchAuthTab(mode) {
   AUTH_MODE = mode;
@@ -593,18 +656,58 @@ function switchAuthTab(mode) {
   document.getElementById('tab-register').style.color = !isLogin ? '#4f6ef7' : '#8a92a6';
   document.getElementById('tab-register').style.borderBottom = !isLogin ? '2px solid #4f6ef7' : 'none';
   
-  document.getElementById('login-invite').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('verify-code-wrap').style.display = isLogin ? 'none' : 'flex';
   document.getElementById('login-username').style.display = isLogin ? 'none' : 'block';
   document.getElementById('login-pass-confirm').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('register-pwd-hint').style.display = isLogin ? 'none' : 'block';
   document.getElementById('btn-submit-auth').textContent = isLogin ? '立即登录' : '立即注册';
   document.getElementById('login-msg').textContent = '';
+}
+
+// 获取验证码逻辑
+async function requestCode() {
+  const email = document.getElementById('login-user').value.trim();
+  const msgEl = document.getElementById('login-msg');
+  const btn = document.getElementById('btn-request-code');
+
+  if (!email || !email.includes('@')) { msgEl.textContent = '请先输入有效的邮箱地址'; return; }
+
+  btn.disabled = true; btn.textContent = '发送中...';
+  try {
+    const res = await fetch('/api/request-code', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      toast('验证码已发送至管理员，请稍后查收');
+      // 冷却倒计时
+      let sec = 360;
+      btn.textContent = `${sec}s 后重试`;
+      if(codeCountdownTimer) clearInterval(codeCountdownTimer);
+      codeCountdownTimer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(codeCountdownTimer); codeCountdownTimer = null;
+          btn.disabled = false; btn.textContent = '获取验证码';
+        } else {
+          btn.textContent = `${sec}s 后重试`;
+        }
+      }, 1000);
+    } else {
+      msgEl.textContent = data.error || '申请失败';
+      btn.disabled = false; btn.textContent = '获取验证码';
+    }
+  } catch (e) {
+    msgEl.textContent = '网络错误';
+    btn.disabled = false; btn.textContent = '获取验证码';
+  }
 }
 
 async function submitAuth() {
   const email = document.getElementById('login-user').value.trim();
   const password = document.getElementById('login-pass').value.trim();
   const passwordConfirm = document.getElementById('login-pass-confirm').value.trim();
-  const inviteCode = document.getElementById('login-invite').value.trim();
+  const verifyCode = document.getElementById('login-verify-code').value.trim();
   const username = document.getElementById('login-username').value.trim();
   const msgEl = document.getElementById('login-msg');
   const btn = document.getElementById('btn-submit-auth');
@@ -612,7 +715,7 @@ async function submitAuth() {
   if (!email || !password) { msgEl.textContent = '请输入邮箱和密码'; return; }
   if (AUTH_MODE === 'register') {
     if (!username) { msgEl.textContent = '请输入用户名'; return; }
-    if (!inviteCode) { msgEl.textContent = '注册需要填写邀请码'; return; }
+    if (!verifyCode) { msgEl.textContent = '请填写验证码'; return; }
     if (password !== passwordConfirm) { msgEl.textContent = '两次输入的密码不一致'; return; }
     if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(password)) {
       msgEl.textContent = '密码至少6位，且必须包含字母和数字'; return;
@@ -622,7 +725,7 @@ async function submitAuth() {
   btn.disabled = true; btn.textContent = '处理中...'; msgEl.style.color = '#4f6ef7'; msgEl.textContent = '';
 
   const url = AUTH_MODE === 'login' ? '/api/login' : '/api/register';
-  const bodyData = AUTH_MODE === 'login' ? { email, password } : { email, password, inviteCode, username };
+  const bodyData = AUTH_MODE === 'login' ? { email, password } : { email, password, verifyCode, username };
 
   try {
     const res = await fetch(url, {
@@ -651,25 +754,50 @@ async function submitAuth() {
 async function openAdminPanel() {
   document.getElementById('auth-menu').style.display = 'none';
   showPage('page-admin');
-  const tbody = document.getElementById('admin-user-tbody');
-  tbody.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center">加载中...</td></tr>';
+  const tbodyUser = document.getElementById('admin-user-tbody');
+  const tbodyVerify = document.getElementById('admin-verify-tbody');
+  tbodyUser.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center">加载中...</td></tr>';
+  tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
   
-  // 拉取公告
   fetch('/api/notice').then(r=>r.json()).then(d=>{ if(d.ok) document.getElementById('admin-notice-input').value = d.text || ''; });
 
-  // 拉取用户列表
   try {
     const res = await fetch('/api/admin-users');
     const data = await res.json();
     if (res.ok && data.ok) {
-      if (data.users.length === 0) tbody.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center">暂无注册用户</td></tr>';
-      else tbody.innerHTML = data.users.map(u => `<tr><td>${esc(u.username || '未命名')}</td><td>${esc(u.email)}</td><td style="color:#16a34a">已注册</td></tr>`).join('');
+      // 渲染用户
+      if (data.users.length === 0) tbodyUser.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center">暂无注册用户</td></tr>';
+      else tbodyUser.innerHTML = data.users.map(u => `<tr><td>${esc(u.username || '未命名')}</td><td>${esc(u.email)}</td><td style="color:#16a34a">已注册</td></tr>`).join('');
+
+      // 渲染验证码队列
+      if (!data.verifyQueue || data.verifyQueue.length === 0) {
+        tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">暂无待发送验证码</td></tr>';
+      } else {
+        tbodyVerify.innerHTML = data.verifyQueue.map(q => {
+          const t = new Date(q.time);
+          const timeStr = `${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+          return `<tr>
+            <td>${esc(q.email)}</td>
+            <td style="font-weight:700; color:#4f6ef7; font-size:16px;">${q.code}</td>
+            <td class="muted">${timeStr}</td>
+            <td><button class="btn btn-ghost" onclick="copyText('${q.code}')">复制</button></td>
+          </tr>`;
+        }).join('');
+      }
     } else {
-      tbody.innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;color:#ef4444">拉取失败：${data.error || '未知错误'}</td></tr>`;
+      tbodyUser.innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;color:#ef4444">拉取失败：${data.error || '未知错误'}</td></tr>`;
+      tbodyVerify.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">拉取失败</td></tr>`;
     }
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>';
+    tbodyUser.innerHTML = '<tr><td colspan="3" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>';
+    tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>';
   }
+}
+
+function copyText(text) {
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('已复制')).catch(()=>fallbackCopy(text));
+  }else fallbackCopy(text);
 }
 
 async function saveNotice() {
@@ -706,7 +834,7 @@ async function downloadProgress() {
       let count = 0;
       DB.banks.forEach(b => {
         if (data.progress[b.id]) {
-          b.progress = Object.assign({}, b.progress, data.progress[b.id]); // 合并
+          b.progress = Object.assign({}, b.progress, data.progress[b.id]);
           count++;
         }
       });
@@ -976,7 +1104,6 @@ function renderBankList(){
     const worst = weakestChapter(bank);
     const bid = bank.id;
     const isGuest = CURRENT_USER.role === 'guest';
-    // 判断是否是示例题库，豁免权限
     const isDemo = bank.name.includes('示例') || bank.name.includes('计算机网络');
 
     return `<div class="bank-card">
@@ -999,7 +1126,6 @@ function renderBankList(){
       </div>` : ''}
       <div class="bank-actions" style="margin-top:14px">
         <button class="btn btn-primary" onclick="openScopeDialog({type:'quiz',mode:'seq',bankId:'${bid}'})">开始练习</button>
-        <!-- 拦截器：如果是示例题库则不拦截 -->
         <button class="btn" onclick="if(requireAuth('随机练习', ${isDemo})) openScopeDialog({type:'quiz',mode:'random',bankId:'${bid}'})">随机练习</button>
         <button class="btn" onclick="if(requireAuth('背题模式', ${isDemo})) openScopeDialog({type:'recall',bankId:'${bid}'})">背题模式</button>
         <button class="btn" onclick="if(requireAuth('模拟考', ${isDemo})) openScopeDialog({type:'exam',bankId:'${bid}'})">模拟考</button>
@@ -1074,7 +1200,6 @@ function readFile(e){
   reader.readAsText(f, 'utf-8');
 }
 
-/* 导入进度条 */
 async function handleImport(){
   const msgEl = document.getElementById('import-msg');
   const progWrap = document.getElementById('import-progress-wrap');
@@ -1151,7 +1276,7 @@ let SCOPE = { type:'', mode:'', bankId:'', scopeMode:'all', chapters:[], chapter
 function openScopeDialog(opts){
   const bank = DB.banks.find(b => b.id === opts.bankId); if(!bank){ toast('题库不存在'); return; }
   SCOPE.type = opts.type; SCOPE.mode = opts.mode || ''; SCOPE.bankId = opts.bankId;
-  SCOPE.scopeMode = 'all'; SCOPE.chapters = []; SCOPE.maxExam = 0; SCOPE.examCount = 30; // 默认无选择
+  SCOPE.scopeMode = 'all'; SCOPE.chapters = []; SCOPE.maxExam = 0; SCOPE.examCount = 30;
   const counts = {};
   bank.questions.forEach(q => { const ch = q.chapter || '未分类'; counts[ch] = (counts[ch] || 0) + 1; });
   SCOPE.chapterList = Object.keys(counts); SCOPE.chapterCounts = counts;
@@ -1182,7 +1307,6 @@ function renderScopeChapters(){
     return `<button class="chapter-chip ${on ? 'on' : ''}" onclick="toggleScopeChapter(decodeURIComponent('${jsStr(ch)}'))">${esc(ch)}<small>${SCOPE.chapterCounts[ch]}</small></button>`;
   }).join('');
 }
-// 全选章节
 function toggleAllChapters() {
   if (SCOPE.chapters.length === SCOPE.chapterList.length) {
     SCOPE.chapters = [];
@@ -1479,13 +1603,23 @@ function requireAuth(featureName, isDemo=false){
   return true;
 }
 
-const SAMPLE_BANK = { name: "示例：计算机网络 期末题库", subject: "计算机网络", questions: [{ id: "q1", type: "single", stem: "在 OSI 参考模型中，负责为分组选择路由、进行逻辑寻址的是哪一层？", options: [{ key: "A", text: "物理层" }, { key: "B", text: "数据链路层" }, { key: "C", text: "网络层" }, { key: "D", text: "传输层" }], answer: ["C"], explanation: "网络层负责逻辑寻址与路由选择，典型协议是 IP 协议。", source: "original", chapter: "第1章 概述", difficulty: 2 } ] };
+// 包含 AI 答案的完整示例题库
+const SAMPLE_BANK = {
+  name: "示例：计算机网络 期末题库",
+  subject: "计算机网络",
+  questions: [
+    { id: "q1", type: "single", stem: "在 OSI 参考模型中，负责为分组选择路由、进行逻辑寻址的是哪一层？", options: [{ key: "A", text: "物理层" }, { key: "B", text: "数据链路层" }, { key: "C", text: "网络层" }, { key: "D", text: "传输层" }], answer: ["C"], explanation: "网络层负责逻辑寻址与路由选择，典型协议是 IP 协议。", source: "original", chapter: "第1章 概述", difficulty: 2 },
+    { id: "q2", type: "judge", stem: "TCP 是面向连接的可靠传输协议，UDP 是无连接的不可靠传输协议。", options: [{ key: "A", text: "正确" }, { key: "B", text: "错误" }], answer: ["A"], explanation: "TCP 提供面向连接的可靠字节流服务；UDP 无连接、不保证可靠交付，但开销小、时延低。", source: "original", chapter: "第5章 传输层", difficulty: 1 },
+    { id: "q3", type: "multiple", stem: "下列哪些协议工作在应用层？", options: [{ key: "A", text: "HTTP" }, { key: "B", text: "DNS" }, { key: "C", text: "TCP" }, { key: "D", text: "SMTP" }], answer: ["A", "B", "D"], explanation: "HTTP、DNS、SMTP 都属于应用层协议；TCP 属于传输层协议。", source: "original", chapter: "第6章 应用层", difficulty: 2 },
+    { id: "q4", type: "single", stem: "以下哪个 IP 地址属于私有地址？", options: [{ key: "A", text: "8.8.8.8" }, { key: "B", text: "192.168.1.100" }, { key: "C", text: "202.96.128.86" }, { key: "D", text: "114.114.114.114" }], answer: ["B"], explanation: "私有地址范围包括 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16，192.168.1.100 属于其中。", source: "ai", chapter: "第4章 网络层", difficulty: 1 }
+  ]
+};
 
 initAuth();
 document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
 document.addEventListener('keydown', e => {
-  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closeInviteModal(); closePwdModal(); } return; }
+  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closePwdModal(); } return; }
   if(document.getElementById('page-recall').classList.contains('active')){ if(e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); recallNext(); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); recallPrev(); } else if(e.key === ' '){ e.preventDefault(); toggleRecallAnswer(); } return; }
   if(document.getElementById('page-exam').classList.contains('active')){ if(!E || E.submitted) return; if(e.target.tagName === 'TEXTAREA') return; if(e.key === 'ArrowRight'){ e.preventDefault(); examNext(); return; } if(e.key === 'ArrowLeft'){ e.preventDefault(); examPrev(); return; } const q = E.bank.questions[E.list[E.pos]]; if(q && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); examPick(k); } } return; }
   if(!document.getElementById('page-quiz').classList.contains('active')) return;
