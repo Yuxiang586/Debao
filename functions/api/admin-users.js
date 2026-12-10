@@ -10,7 +10,6 @@ export async function onRequestGet(context) {
   if (!email || email !== ADMIN_EMAIL) return new Response(JSON.stringify({ ok: false, error: '无权限' }), { status: 403 });
 
   try {
-    // 1. 自愈逻辑：用户列表
     let users = [];
     try {
       const listStr = await QUIZ_KV.get('admin:userlist');
@@ -18,29 +17,28 @@ export async function onRequestGet(context) {
         users = JSON.parse(listStr);
         if (!Array.isArray(users)) users = [];
       }
-    } catch(e) { 
-      users = []; // 遇到损坏的 JSON，直接重置
-    }
+    } catch(e) { users = []; }
 
     if (users.length === 0) {
-      users.push({ email: ADMIN_EMAIL, username: '超级管理员', createdAt: Date.now() });
+      users.push({ email: ADMIN_EMAIL, username: '超级管理员', createdAt: Date.now(), status: 'active' });
       await QUIZ_KV.put('admin:userlist', JSON.stringify(users));
     }
     users.sort((a, b) => b.createdAt - a.createdAt);
 
-    // 2. 自愈逻辑：验证码队列
     let verifyQueue = [];
     try {
       const qStr = await QUIZ_KV.get('admin:verify_queue');
-      if (qStr) {
-        verifyQueue = JSON.parse(qStr);
-        if (!Array.isArray(verifyQueue)) verifyQueue = [];
-      }
-    } catch(e) {
-      verifyQueue = [];
-    }
+      if (qStr) { verifyQueue = JSON.parse(qStr); if (!Array.isArray(verifyQueue)) verifyQueue = []; }
+    } catch(e) { verifyQueue = []; }
+
+    // 新增：获取待注销队列
+    let deleteQueue = [];
+    try {
+      const dStr = await QUIZ_KV.get('admin:delete_queue');
+      if (dStr) { deleteQueue = JSON.parse(dStr); if (!Array.isArray(deleteQueue)) deleteQueue = []; }
+    } catch(e) { deleteQueue = []; }
     
-    return new Response(JSON.stringify({ ok: true, users, verifyQueue }), { 
+    return new Response(JSON.stringify({ ok: true, users, verifyQueue, deleteQueue }), { 
       headers: { 'Content-Type': 'application/json' } 
     });
   } catch (e) {
