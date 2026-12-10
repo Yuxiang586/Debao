@@ -880,18 +880,36 @@ async function submitNewPassword() {
   if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(newPass)) { msg.textContent = '新密码至少6位，且包含字母和数字'; return; }
 
   btn.disabled = true; msg.style.color = '#4f6ef7'; msg.textContent = '正在提交...';
+  
   try {
     const res = await fetch('/api/update-password', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+      method: 'POST', 
+      headers: { 'Content-Type': 'application/json' }, 
+      body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
     });
-    const data = await res.json();
+    
+    // 安全的解析 JSON，防止后端直接吐出 HTML 报错导致崩溃
+    let data;
+    const text = await res.text();
+    try { 
+      data = JSON.parse(text); 
+    } catch(e) { 
+      data = { ok: false, error: text || '服务器内部错误(非JSON格式)' }; 
+    }
+
     if (res.ok && data.ok) {
       toast('密码修改成功，请重新登录');
       closePwdModal(); doLogout();
     } else {
-      msg.style.color = '#ef4444'; msg.textContent = data.error || '修改失败';
+      msg.style.color = '#ef4444'; 
+      msg.textContent = data.error || '修改失败';
     }
-  } catch (e) { msg.style.color = '#ef4444'; msg.textContent = '网络错误'; } finally { btn.disabled = false; }
+  } catch (e) { 
+    msg.style.color = '#ef4444'; 
+    msg.textContent = '网络连接失败或服务器无响应'; 
+  } finally { 
+    btn.disabled = false; 
+  }
 }
 
 /* ================== 数据层与基础业务 ================== */
