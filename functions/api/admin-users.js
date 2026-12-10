@@ -5,38 +5,22 @@ export async function onRequestGet(context) {
   if (!match) return new Response(JSON.stringify({ ok: false, error: '未登录' }), { status: 401 });
   
   const email = await QUIZ_KV.get(`session:${match[1]}`);
-  const ADMIN_EMAIL = 'caidebao2021@outlook.com'; 
-  
-  if (!email || email !== ADMIN_EMAIL) return new Response(JSON.stringify({ ok: false, error: '无权限' }), { status: 403 });
+  if (email !== 'caidebao2021@outlook.com') return new Response(JSON.stringify({ ok: false, error: '无权限' }), { status: 403 });
 
   try {
     let users = [];
-    try {
-      const listStr = await QUIZ_KV.get('admin:userlist');
-      if (listStr) {
-        users = JSON.parse(listStr);
-        if (!Array.isArray(users)) users = [];
-      }
-    } catch(e) { users = []; }
-
+    try { users = JSON.parse(await QUIZ_KV.get('admin:userlist') || '[]'); } catch(e) {}
     if (users.length === 0) {
-      users.push({ email: ADMIN_EMAIL, username: '超级管理员', createdAt: Date.now(), status: 'active' });
+      users.push({ email: 'caidebao2021@outlook.com', username: '超级管理员', createdAt: Date.now() });
       await QUIZ_KV.put('admin:userlist', JSON.stringify(users));
     }
     users.sort((a, b) => b.createdAt - a.createdAt);
 
     let verifyQueue = [];
-    try {
-      const qStr = await QUIZ_KV.get('admin:verify_queue');
-      if (qStr) { verifyQueue = JSON.parse(qStr); if (!Array.isArray(verifyQueue)) verifyQueue = []; }
-    } catch(e) { verifyQueue = []; }
+    try { verifyQueue = JSON.parse(await QUIZ_KV.get('admin:verify_queue') || '[]'); } catch(e) {}
 
-    // 新增：获取待注销队列
     let deleteQueue = [];
-    try {
-      const dStr = await QUIZ_KV.get('admin:delete_queue');
-      if (dStr) { deleteQueue = JSON.parse(dStr); if (!Array.isArray(deleteQueue)) deleteQueue = []; }
-    } catch(e) { deleteQueue = []; }
+    try { deleteQueue = JSON.parse(await QUIZ_KV.get('admin:delete_queue') || '[]'); } catch(e) {}
     
     return new Response(JSON.stringify({ ok: true, users, verifyQueue, deleteQueue }), { 
       headers: { 'Content-Type': 'application/json' } 
