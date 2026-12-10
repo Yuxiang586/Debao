@@ -3,14 +3,13 @@ export async function onRequest(context) {
   const newPassword = 'Admin123456'; // 临时新密码
 
   try {
-    // 1. 强行解除防爆破锁定
-    await QUIZ_KV.delete(`fail:${ADMIN_EMAIL}`);
+    // 1. 强行重置防爆破锁定（不用 delete，直接覆盖为解锁状态）
+    await QUIZ_KV.put(`fail:${ADMIN_EMAIL}`, JSON.stringify({ count: 0, lockUntil: 0 }));
 
     // 2. 强行重置用户表里的密码为 Admin123456
     const userKey = `user:${ADMIN_EMAIL}`;
     let userData = { email: ADMIN_EMAIL, username: '超级管理员', password: btoa(newPassword), createdAt: Date.now() };
     
-    // 尝试读取原有数据以保留用户名等
     try {
       const oldStr = await QUIZ_KV.get(userKey);
       if (oldStr) {
