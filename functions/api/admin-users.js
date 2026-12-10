@@ -10,18 +10,35 @@ export async function onRequestGet(context) {
   if (!email || email !== ADMIN_EMAIL) return new Response(JSON.stringify({ ok: false, error: '无权限' }), { status: 403 });
 
   try {
-    let users = JSON.parse(await QUIZ_KV.get('admin:userlist') || '[]');
+    // 1. 自愈逻辑：用户列表
+    let users = [];
+    try {
+      const listStr = await QUIZ_KV.get('admin:userlist');
+      if (listStr) {
+        users = JSON.parse(listStr);
+        if (!Array.isArray(users)) users = [];
+      }
+    } catch(e) { 
+      users = []; // 遇到损坏的 JSON，直接重置
+    }
+
     if (users.length === 0) {
       users.push({ email: ADMIN_EMAIL, username: '超级管理员', createdAt: Date.now() });
       await QUIZ_KV.put('admin:userlist', JSON.stringify(users));
     }
     users.sort((a, b) => b.createdAt - a.createdAt);
 
+    // 2. 自愈逻辑：验证码队列
     let verifyQueue = [];
     try {
       const qStr = await QUIZ_KV.get('admin:verify_queue');
-      if (qStr) verifyQueue = JSON.parse(qStr);
-    } catch(e) {}
+      if (qStr) {
+        verifyQueue = JSON.parse(qStr);
+        if (!Array.isArray(verifyQueue)) verifyQueue = [];
+      }
+    } catch(e) {
+      verifyQueue = [];
+    }
     
     return new Response(JSON.stringify({ ok: true, users, verifyQueue }), { 
       headers: { 'Content-Type': 'application/json' } 
