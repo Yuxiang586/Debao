@@ -26,7 +26,13 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .btn-no:hover{background:#dc2626}
 .muted{color:#8a92a6;font-size:13px}
 
+/* 公告栏 */
 .notice-banner{background:#eef2ff;color:#4f6ef7;padding:10px 18px;font-size:13px;text-align:center;font-weight:500;border-bottom:1px solid #e0e7ff;display:none;}
+
+/* 进度同步 */
+.sync-bar{display:flex;gap:10px;margin-bottom:16px;}
+.sync-bar .btn{flex:1;background:#fff;border:1px solid #4f6ef7;color:#4f6ef7;padding:10px;font-weight:600;font-size:14px;}
+.sync-bar .btn:hover{background:#f0f4ff;}
 
 .home-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .search{flex:1;padding:10px 14px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;transition:.15s;}
@@ -49,10 +55,6 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .empty .big{font-size:44px;margin-bottom:14px}
 .empty p{margin-bottom:8px;line-height:1.7}
 
-.sync-bar{display:flex;gap:10px;margin-bottom:16px;}
-.sync-bar .btn{flex:1;background:#fff;border:1px solid #4f6ef7;color:#4f6ef7;padding:10px;font-weight:600;font-size:14px;}
-.sync-bar .btn:hover{background:#f0f4ff;}
-
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h2 .step{width:22px;height:22px;border-radius:50%;background:#4f6ef7;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
@@ -68,10 +70,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .msg.ok{background:#f0fdf4;color:#15803d}
 .msg.err{background:#fef2f2;color:#b91c1c}
 
+/* 导入进度条 */
 .import-progress-wrap{height:6px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:12px;display:none;}
 .import-progress-wrap.show{display:block;}
 #import-progress-bar{height:100%;background:linear-gradient(90deg,#4f6ef7,#7c92ff);width:0;transition:width .2s;}
 
+/* 答题UI */
 .quiz-topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e8f0;position:sticky;top:0;z-index:20;}
 .icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:#f0f2f8;color:#5a6478;font-size:16px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:#e4e7f2}
@@ -124,6 +128,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .quiz-footer .btn{flex:1;padding:12px;font-size:15px;font-weight:500}
 .quiz-footer .btn-sheet{flex:0 0 76px;font-size:14px}
 
+/* 结果页 */
 .result-card{background:#fff;border-radius:20px;padding:40px 24px;text-align:center;box-shadow:0 4px 24px rgba(30,40,80,.08);margin-top:20px;}
 .result-emoji{font-size:52px;margin-bottom:12px}
 .result-score{font-size:56px;font-weight:800;color:#4f6ef7;line-height:1;letter-spacing:-2px}
@@ -158,6 +163,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .chapter-bar div{height:100%;background:#22c55e;width:0;transition:width .25s}
 .chapter-state{font-size:12.5px;font-weight:600;flex:none;text-align:center;min-width:60px}
 
+/* 模态框 */
 .modal-mask{position:fixed;inset:0;background:rgba(20,24,40,.5);z-index:300;display:none;align-items:flex-end;justify-content:center;}
 .modal-mask.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .25s;}
@@ -168,6 +174,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .modal-footer{padding:14px 20px 20px;display:flex;gap:12px}
 .modal-footer .btn{flex:1;padding:12px;font-size:15px}
 
+/* 范围选择 */
 .scope-switch{display:flex;gap:8px;background:#f0f2f8;padding:4px;border-radius:12px;margin-bottom:16px}
 .scope-tab{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-size:14px;cursor:pointer;font-family:inherit;color:#5a6478;font-weight:500;transition:.15s}
 .scope-tab.active{background:#fff;color:#4f6ef7;box-shadow:0 1px 4px rgba(30,40,80,.1)}
@@ -182,6 +189,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .num-input{width:90px;padding:9px 12px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;}
 .num-input:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
 
+/* 答题卡 */
 .sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:12px}
 .sheet-cell{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px solid #e6e8f0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;color:#5a6478;transition:.12s;font-family:inherit;padding:0;}
 .sheet-cell:hover{border-color:#c3cdf5;background:#f8f9ff}
@@ -197,6 +205,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .dot.right{background:#dcfce7;border:1px solid #22c55e}
 .dot.wrong{background:#fee2e2;border:1px solid #ef4444}
 
+/* 模拟考全局浏览 */
 .exam-overview{margin-top:18px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .exam-ov-head{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:8px}
 .exam-ov-item{border:1px solid #eef0f6;border-radius:12px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff;}
@@ -209,6 +218,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .ov-stem{font-size:13.5px;line-height:1.7;color:#3b4252;white-space:pre-wrap;word-break:break-word}
 .ov-ans{font-size:12.5px;color:#8a92a6;margin-top:6px;word-break:break-word}
 
+/* 登录/密码输入框 */
 .login-input{width:100%;padding:12px;border:1px solid #e6e8f0;border-radius:10px;margin-bottom:12px;font-size:14px;outline:none}
 .login-input:focus{border-color:#4f6ef7;}
 #toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:rgba(30,34,51,.92);color:#fff;padding:11px 22px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.28s;z-index:999;white-space:nowrap;}
@@ -219,12 +229,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 </head>
 <body>
 
+<!-- 公告横幅 -->
 <div id="notice-banner" class="notice-banner"></div>
 
 <section id="page-home" class="page active">
   <header class="topbar">
     <h1>📚 期末刷题 <span id="role-badge" class="badge badge-gray" style="display:none;margin-left:8px">已登录</span></h1>
-    <button class="btn" id="btn-gen-invite" onclick="generateInvite()" style="display:none;background:#fef3c7;color:#b45309;border-color:#fcd34d">生成邀请码</button>
     <div style="position:relative; display:inline-block;">
       <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
       <div id="auth-menu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #e6e8f0; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.1); z-index:100; min-width:120px;">
@@ -302,6 +312,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
         <button class="btn" onclick="loadSample()">加载示例题库</button>
         <button class="btn btn-primary" onclick="handleImport()">导入题库</button>
       </div>
+      <!-- 进度条 -->
       <div id="import-progress-wrap" class="import-progress-wrap">
         <div id="import-progress-bar"></div>
       </div>
@@ -440,7 +451,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 登录/注册表单 -->
+<!-- 登录/注册表单 (按要求调整了顺序和提示颜色) -->
 <div class="modal-mask" id="login-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">
@@ -449,16 +460,19 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     </div>
     <div class="modal-body" style="padding:20px 24px">
       <p class="muted" style="text-align:center;margin-bottom:16px">登录后题库将同步至云端，支持多设备共享。</p>
+      
       <input type="text" id="login-user" class="login-input" placeholder="邮箱 / 账号">
       <input type="text" id="login-username" class="login-input" placeholder="您的用户名 (如: 张三)" style="display:none">
-      <input type="password" id="login-pass" class="login-input" placeholder="密码">
-      <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#8a92a6;display:none" id="register-pwd-hint">* 密码需至少6位，且包含字母和数字</p>
       
-      <!-- 验证码输入区 -->
-      <div id="verify-code-wrap" style="display:none; display:flex; gap:10px; margin-bottom:12px;">
+      <!-- 验证码移到这里 -->
+      <div id="verify-code-wrap" style="display:none; gap:10px; margin-bottom:12px;">
         <input type="text" id="login-verify-code" class="login-input" style="margin-bottom:0; flex:1;" placeholder="验证码">
         <button class="btn" id="btn-request-code" onclick="requestCode()" style="white-space:nowrap; padding:0 14px;">获取验证码</button>
       </div>
+      
+      <input type="password" id="login-pass" class="login-input" placeholder="密码">
+      <!-- 密码规则提示改为红色 -->
+      <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#ef4444;display:none" id="register-pwd-hint">* 密码需至少6位，且包含字母和数字</p>
       
       <input type="password" id="login-pass-confirm" class="login-input" placeholder="确认密码" style="display:none">
       <div id="login-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
@@ -470,14 +484,14 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 修改密码弹窗 -->
+<!-- 修改密码弹窗 (提示颜色变红) -->
 <div class="modal-mask" id="pwd-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">修改密码</div>
     <div class="modal-body" style="padding:20px 24px">
       <input type="password" id="old-pass" class="login-input" placeholder="请输入旧密码">
       <input type="password" id="new-pass" class="login-input" placeholder="请输入新密码">
-      <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#8a92a6">* 密码需至少6位，且包含字母和数字</p>
+      <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#ef4444">* 密码需至少6位，且包含字母和数字</p>
       <input type="password" id="new-pass-confirm" class="login-input" placeholder="确认新密码">
       <div id="pwd-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
     </div>
@@ -600,8 +614,6 @@ function updateUIByRole() {
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
   document.getElementById('role-badge').textContent = isGuest ? '' : (isAdmin ? '管理员' : CURRENT_USER.username);
   
-  document.getElementById('btn-gen-invite').style.display = 'none'; // 废弃邀请码按钮
-  
   document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : (isAdmin ? '管理员' : CURRENT_USER.username);
   document.getElementById('sync-bar').style.display = isGuest ? 'none' : 'flex';
   
@@ -656,10 +668,11 @@ function switchAuthTab(mode) {
   document.getElementById('tab-register').style.color = !isLogin ? '#4f6ef7' : '#8a92a6';
   document.getElementById('tab-register').style.borderBottom = !isLogin ? '2px solid #4f6ef7' : 'none';
   
-  document.getElementById('verify-code-wrap').style.display = isLogin ? 'none' : 'flex';
   document.getElementById('login-username').style.display = isLogin ? 'none' : 'block';
-  document.getElementById('login-pass-confirm').style.display = isLogin ? 'none' : 'block';
   document.getElementById('register-pwd-hint').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('login-pass-confirm').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('verify-code-wrap').style.display = isLogin ? 'none' : 'flex';
+  
   document.getElementById('btn-submit-auth').textContent = isLogin ? '立即登录' : '立即注册';
   document.getElementById('login-msg').textContent = '';
 }
@@ -1413,7 +1426,8 @@ function renderQuiz(){
   }
   if(S.submitted){
     let head = ''; if(q.type==='essay'&&S.pendingSelf) head = `<div class="explanation-title">参考答案</div>`; else if(S.correct===true) head = `<div class="explanation-title correct">✓ 正确</div>`; else if(S.correct===false) head = `<div class="explanation-title wrong">✗ 错误</div>`;
-    body += `<div class="explanation">${head}<div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️ AI 生成答案</div>`:''}${(q.type==='essay'&&S.pendingSelf)?`<div class="self-grade"><button class="btn btn-ok" onclick="selfGrade(true)">✓ 我答对了</button><button class="btn btn-no" onclick="selfGrade(false)">✗ 我答错了</button></div>`:''}</div>`;
+    // 修改 AI 提示文案
+    body += `<div class="explanation">${head}<div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}${(q.type==='essay'&&S.pendingSelf)?`<div class="self-grade"><button class="btn btn-ok" onclick="selfGrade(true)">✓ 我答对了</button><button class="btn btn-no" onclick="selfGrade(false)">✗ 我答错了</button></div>`:''}</div>`;
     if(S.correct === false && q.type !== 'essay'){ body += `<div class="error-row"><span>错因：</span>${ERROR_TYPES.map(t=>`<button class="chip ${p.errorType===t?'active':''}" onclick="setErrorType('${t}')">${t}</button>`).join('')}</div>`; }
   }
   document.getElementById('quiz-main').innerHTML = `<div class="q-card">${body}</div>`;
@@ -1463,9 +1477,9 @@ function renderRecall(){
   const q = R.bank.questions[R.list[R.pos]]; const p = getProg(R.bank, q.id);
   document.getElementById('r-index').textContent=R.pos+1; document.getElementById('r-total').textContent=R.list.length;
   document.getElementById('r-progress-fill').style.width=((R.pos+1)/R.list.length*100)+'%';
-  let html = `<div class="q-card"><div class="q-meta"><span class="badge">${TYPE_LABEL[q.type]||'题目'}</span>${q.chapter?`<span class="badge badge-gray">${esc(q.chapter)}</span>`:''}<span style="flex:1"></span><button class="fav-btn ${p.fav?'active':''}" onclick="toggleFavRecall()">★</button></div><div class="q-stem">${esc(q.stem)}</div>`;
+  let html = `<div class="q-card"><div class="q-meta"><span class="badge">${TYPE_LABEL[q.type]||'题目'}</span>${q.chapter?`<span class="badge badge-gray">${esc(q.chapter)}</span>`:''}${q.source==='ai'?`<span class="badge badge-ai">AI 答案</span>`:''}<span style="flex:1"></span><button class="fav-btn ${p.fav?'active':''}" onclick="toggleFavRecall()">★</button></div><div class="q-stem">${esc(q.stem)}</div>`;
   if(q.options && q.options.length){ html += `<div class="options">` + q.options.map(o=>{ const isAns = q.answer.includes(o.key); const cls = 'option'+(R.showAnswer&&isAns?' correct':''); return `<div class="${cls}"><span class="opt-key">${esc(o.key)}</span><span class="opt-text">${esc(o.text)}</span></div>`; }).join('') + `</div>`; }
-  if(R.showAnswer){ html += `<div class="explanation"><div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}</div>`; }
+  if(R.showAnswer){ html += `<div class="explanation"><div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div>`; }
   else html += `<div class="explanation" style="text-align:center;color:#8a92a6">答案已隐藏</div>`;
   document.getElementById('recall-main').innerHTML = html + `</div>`;
   document.getElementById('btn-r-prev').disabled = R.pos === 0;
@@ -1557,7 +1571,7 @@ function renderExamResult(data){
   if(rate>=90){emoji='🏆';tip='状态极佳，保持到考试当天！';}else if(rate>=75){emoji='🎉';tip='不错，重点看错题和薄弱章节即可。';}else if(rate>=60){emoji='📈';tip='刚过及格线，建议再刷一遍错题。';}
   const rows=Object.keys(chapterMap).map(ch=>{const s=chapterMap[ch];const r=s.total?Math.round(s.right/s.total*100):0;return `<tr><td>${esc(ch)}</td><td>${s.total}</td><td>${s.right}</td><td class="${r>=70?'good':(r<50?'bad':'')}">${r}%</td></tr>`;}).join('');
   const weak=Object.keys(chapterMap).map(ch=>({ch,s:chapterMap[ch]})).filter(x=>x.s.total&&(x.s.right/x.s.total)<0.6).sort((a,b)=>(a.s.right/a.s.total)-(b.s.right/b.s.total));
-  const reviewItems=details.map((d,idx)=>{const q=d.q;const status=d.isBlank?'— 未作答':(d.ok?'✓ 正确':'✗ 错误');const color=d.isBlank?'#8a92a6':(d.ok?'#16a34a':'#dc2626');let ua='';if(d.isBlank)ua='（未作答）';else if(q.type==='fill')ua=String(d.ua[0]||'');else ua=d.ua.map(k=>{const o=q.options.find(x=>x.key===k);return o?(k+'. '+o.text):k;}).join('  ');return `<details class="review-item"><summary><span style="color:${color};font-weight:700">${status}</span><span>第 ${idx+1} 题 · ${TYPE_LABEL[q.type]||'题目'}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">${esc((q.stem||'').slice(0,22))}${q.stem.length>22?'…':''}</span></summary><div class="review-body"><div class="stem">${esc(q.stem)}</div><div class="line"><b>你的答案：</b>${esc(ua)}</div><div class="line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️ 本题答案由 AI 生成。</div>`:''}</div></details>`;}).join('');
+  const reviewItems=details.map((d,idx)=>{const q=d.q;const status=d.isBlank?'— 未作答':(d.ok?'✓ 正确':'✗ 错误');const color=d.isBlank?'#8a92a6':(d.ok?'#16a34a':'#dc2626');let ua='';if(d.isBlank)ua='（未作答）';else if(q.type==='fill')ua=String(d.ua[0]||'');else ua=d.ua.map(k=>{const o=q.options.find(x=>x.key===k);return o?(k+'. '+o.text):k;}).join('  ');return `<details class="review-item"><summary><span style="color:${color};font-weight:700">${status}</span><span>第 ${idx+1} 题 · ${TYPE_LABEL[q.type]||'题目'}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">${esc((q.stem||'').slice(0,22))}${q.stem.length>22?'…':''}</span></summary><div class="review-body"><div class="stem">${esc(q.stem)}</div><div class="line"><b>你的答案：</b>${esc(ua)}</div><div class="line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div></details>`;}).join('');
   const bankId=E?E.bank.id:'';
   document.getElementById('exam-result-content').innerHTML = `<div class="result-card" style="margin-top:0"><div class="result-emoji">${emoji}</div><div class="result-score">${rate}<span>%</span></div><div class="result-sub">${auto?'时间到，已自动交卷':'模拟考正确率'}</div><div class="result-stats"><div><b>${right}</b><span>答对</span></div><div><b>${wrong}</b><span>答错</span></div><div><b>${blank}</b><span>未答</span></div><div><b>${fmtTime(E?E.usedSecs:0)}</b><span>用时</span></div></div><p class="muted" style="margin-bottom:22px">${tip}</p><div class="result-actions"><button class="btn btn-primary" onclick="retryExam('${bankId}')">再考一次</button><button class="btn" onclick="goHome()">返回首页</button></div></div><div class="card"><h2>📊 分章节正确率</h2><table class="report-table"><thead><tr><th>章节</th><th>题数</th><th>答对</th><th>正确率</th></tr></thead><tbody>${rows}</tbody></table>${weak.length?`<div class="weak-tip" style="margin-top:14px">⚠️ 建议重点复习：${weak.map(x=>'「'+esc(x.ch)+'」').join('、')}</div>`:`<p class="muted" style="margin-top:14px">各章节表现均衡，保持住。</p>`}</div><div class="card"><h2>📝 逐题回顾（点开可看解析）</h2>${reviewItems}</div>`;
   showPage('page-exam-result');
