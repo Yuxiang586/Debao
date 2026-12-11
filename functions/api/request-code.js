@@ -1,8 +1,9 @@
 export async function onRequestPost(context) {
   const { request } = context;
   try {
-    const { email } = await request.json();
+    const { email, username } = await request.json();
     if (!email) throw new Error('请填写邮箱');
+    if (!username) throw new Error('请填写用户名');
 
     const coolKey = `verify:cool:${email}`;
     if (await QUIZ_KV.get(coolKey)) {
@@ -16,7 +17,7 @@ export async function onRequestPost(context) {
     await QUIZ_KV.put(codeKey, code, { expirationTtl: 3600 });
     await QUIZ_KV.put(coolKey, '1', { expirationTtl: 360 });
 
-    // 推入管理员队列
+    // 推入管理员队列，记录真实用户名
     let queue = [];
     try {
       const qStr = await QUIZ_KV.get('admin:verify_queue');
@@ -24,7 +25,7 @@ export async function onRequestPost(context) {
     } catch(e) {}
     
     queue = queue.filter(item => item.email !== email);
-    queue.unshift({ email, code, time: Date.now() });
+    queue.unshift({ email, username, code, time: Date.now() });
     if (queue.length > 50) queue = queue.slice(0, 50);
     
     await QUIZ_KV.put('admin:verify_queue', JSON.stringify(queue));
