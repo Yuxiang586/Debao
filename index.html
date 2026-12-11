@@ -25,15 +25,10 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .btn-no{background:#ef4444;border-color:#ef4444;color:#fff}
 .btn-no:hover{background:#dc2626}
 .muted{color:#8a92a6;font-size:13px}
-
-/* 公告栏 */
 .notice-banner{background:#eef2ff;color:#4f6ef7;padding:10px 18px;font-size:13px;text-align:center;font-weight:500;border-bottom:1px solid #e0e7ff;display:none;}
-
-/* 进度同步 */
 .sync-bar{display:flex;gap:10px;margin-bottom:16px;}
 .sync-bar .btn{flex:1;background:#fff;border:1px solid #4f6ef7;color:#4f6ef7;padding:10px;font-weight:600;font-size:14px;}
 .sync-bar .btn:hover{background:#f0f4ff;}
-
 .home-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .search{flex:1;padding:10px 14px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;transition:.15s;}
 .search:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
@@ -48,13 +43,11 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .stat span{font-size:12px;color:#8a92a6}
 .bank-actions{display:flex;gap:8px;flex-wrap:wrap}
 .bank-actions .btn{font-size:13px;padding:7px 12px}
-
 .weak-tip{margin-top:12px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;padding:9px 12px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .weak-tip .btn{padding:5px 10px;font-size:12.5px}
 .empty{text-align:center;padding:70px 20px;color:#8a92a6;background:#fff;border-radius:16px;border:1px dashed #d8dcea;}
 .empty .big{font-size:44px;margin-bottom:14px}
 .empty p{margin-bottom:8px;line-height:1.7}
-
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h2 .step{width:22px;height:22px;border-radius:50%;background:#4f6ef7;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
@@ -69,13 +62,9 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .msg.show{display:block}
 .msg.ok{background:#f0fdf4;color:#15803d}
 .msg.err{background:#fef2f2;color:#b91c1c}
-
-/* 导入进度条 */
 .import-progress-wrap{height:6px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:12px;display:none;}
 .import-progress-wrap.show{display:block;}
 #import-progress-bar{height:100%;background:linear-gradient(90deg,#4f6ef7,#7c92ff);width:0;transition:width .2s;}
-
-/* 答题UI */
 .quiz-topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e8f0;position:sticky;top:0;z-index:20;}
 .icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:#f0f2f8;color:#5a6478;font-size:16px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:#e4e7f2}
@@ -127,8 +116,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .quiz-footer{display:flex;gap:10px;padding:14px 18px;background:#fff;border-top:1px solid #e6e8f0;position:sticky;bottom:0;z-index:20;max-width:920px;width:100%;margin:0 auto;}
 .quiz-footer .btn{flex:1;padding:12px;font-size:15px;font-weight:500}
 .quiz-footer .btn-sheet{flex:0 0 76px;font-size:14px}
-
-/* 结果页 */
 .result-card{background:#fff;border-radius:20px;padding:40px 24px;text-align:center;box-shadow:0 4px 24px rgba(30,40,80,.08);margin-top:20px;}
 .result-emoji{font-size:52px;margin-bottom:12px}
 .result-score{font-size:56px;font-weight:800;color:#4f6ef7;line-height:1;letter-spacing:-2px}
@@ -162,8 +149,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .chapter-bar{height:5px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:8px}
 .chapter-bar div{height:100%;background:#22c55e;width:0;transition:width .25s}
 .chapter-state{font-size:12.5px;font-weight:600;flex:none;text-align:center;min-width:60px}
-
-/* 模态框 */
 .modal-mask{position:fixed;inset:0;background:rgba(20,24,40,.5);z-index:300;display:none;align-items:flex-end;justify-content:center;}
 .modal-mask.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .25s;}
@@ -173,8 +158,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .modal-body{padding:0 20px 8px;overflow:auto;flex:1}
 .modal-footer{padding:14px 20px 20px;display:flex;gap:12px}
 .modal-footer .btn{flex:1;padding:12px;font-size:15px}
-
-/* 范围选择 */
 .scope-switch{display:flex;gap:8px;background:#f0f2f8;padding:4px;border-radius:12px;margin-bottom:16px}
 .scope-tab{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-size:14px;cursor:pointer;font-family:inherit;color:#5a6478;font-weight:500;transition:.15s}
 .scope-tab.active{background:#fff;color:#4f6ef7;box-shadow:0 1px 4px rgba(30,40,80,.1)}
@@ -188,8 +171,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .scope-range-row input[type=range]{flex:1;accent-color:#4f6ef7}
 .num-input{width:90px;padding:9px 12px;border:1px solid #e6e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff;}
 .num-input:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
-
-/* 答题卡 */
 .sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:12px}
 .sheet-cell{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px solid #e6e8f0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;color:#5a6478;transition:.12s;font-family:inherit;padding:0;}
 .sheet-cell:hover{border-color:#c3cdf5;background:#f8f9ff}
@@ -204,8 +185,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .dot.done{background:#eef2ff;border:1px solid #a5b4fc}
 .dot.right{background:#dcfce7;border:1px solid #22c55e}
 .dot.wrong{background:#fee2e2;border:1px solid #ef4444}
-
-/* 模拟考全局浏览 */
 .exam-overview{margin-top:18px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .exam-ov-head{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:8px}
 .exam-ov-item{border:1px solid #eef0f6;border-radius:12px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff;}
@@ -217,19 +196,15 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .ov-status.blank{background:#f0f2f8;color:#8a92a6}
 .ov-stem{font-size:13.5px;line-height:1.7;color:#3b4252;white-space:pre-wrap;word-break:break-word}
 .ov-ans{font-size:12.5px;color:#8a92a6;margin-top:6px;word-break:break-word}
-
-/* 登录/密码输入框 */
 .login-input{width:100%;padding:12px;border:1px solid #e6e8f0;border-radius:10px;margin-bottom:12px;font-size:14px;outline:none}
 .login-input:focus{border-color:#4f6ef7;}
 #toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:rgba(30,34,51,.92);color:#fff;padding:11px 22px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.28s;z-index:999;white-space:nowrap;}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-
 @media(max-width:520px){main{padding:14px}.bank-stats{gap:6px}.stat{padding:8px 4px}.stat b{font-size:15px}.q-stem{font-size:15.5px}.bank-actions .btn{font-size:12.5px;padding:6px 10px}.chapter-item{flex-wrap:wrap}.chapter-state{min-width:auto}}
 </style>
 </head>
 <body>
 
-<!-- 公告横幅 -->
 <div id="notice-banner" class="notice-banner"></div>
 
 <section id="page-home" class="page active">
@@ -259,7 +234,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </main>
 </section>
 
-<!-- 管理员后台 -->
 <section id="page-admin" class="page">
   <header class="topbar">
     <button class="btn btn-ghost" onclick="goHome()">← 返回</button>
@@ -409,7 +383,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <main><div id="result-content"></div></main>
 </section>
 
-<!-- 模态框 -->
 <div class="modal-mask" id="scope-modal">
   <div class="modal-box">
     <div class="modal-title" id="scope-title">选择练习范围</div>
@@ -463,7 +436,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 登录/注册表单 -->
 <div class="modal-mask" id="login-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">
@@ -476,7 +448,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <input type="text" id="login-user" class="login-input" placeholder="邮箱 / 账号">
       <input type="text" id="login-username" class="login-input" placeholder="您的用户名 (如: 张三)" style="display:none">
       
-      <!-- 验证码输入区 -->
       <div id="verify-code-wrap" style="display:none; gap:10px; margin-bottom:12px;">
         <input type="text" id="login-verify-code" class="login-input" style="margin-bottom:0; flex:1;" placeholder="验证码">
         <button class="btn" id="btn-request-code" onclick="requestCode()" style="white-space:nowrap; padding:0 14px;">获取验证码</button>
@@ -495,7 +466,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 修改密码弹窗 -->
 <div class="modal-mask" id="pwd-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">修改密码</div>
@@ -513,7 +483,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 申请注销弹窗 -->
 <div class="modal-mask" id="delete-modal">
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">申请注销账号</div>
@@ -682,7 +651,6 @@ function doLogout() {
   toast('已退出登录');
 }
 
-/* ================== 注销申请逻辑 ================== */
 function openDeleteModal() {
   document.getElementById('auth-menu').style.display = 'none';
   document.getElementById('delete-modal').classList.add('show');
@@ -707,7 +675,7 @@ async function submitDeleteRequest() {
     if (res.ok && data.ok) {
       toast('申请已提交，请等待管理员审核');
       closeDeleteModal();
-      doLogout(); // 新增：提交后直接登出，防止带着旧凭证请求
+      doLogout(); 
     } else {
       msg.textContent = data.error || '提交失败';
     }
@@ -716,7 +684,6 @@ async function submitDeleteRequest() {
   }
 }
 
-// 管理员操作函数
 async function adminDeleteUser(targetEmail, action) {
   if (action === 'direct_delete' && !confirm(`确定直接强制删除用户 ${targetEmail} 吗？不可恢复！`)) return;
   if (action === 'approve_delete' && !confirm(`确定同意 ${targetEmail} 的注销申请吗？`)) return;
@@ -731,7 +698,6 @@ async function adminDeleteUser(targetEmail, action) {
   } catch(e) { toast('网络错误'); }
 }
 
-/* ================== 模态与交互 ================== */
 function closeLoginModal(){ 
   document.getElementById('login-modal').classList.remove('show'); 
   if(codeCountdownTimer) { clearInterval(codeCountdownTimer); codeCountdownTimer = null; }
@@ -756,15 +722,17 @@ function switchAuthTab(mode) {
 
 async function requestCode() {
   const email = document.getElementById('login-user').value.trim();
+  const username = document.getElementById('login-username').value.trim();
   const msgEl = document.getElementById('login-msg');
   const btn = document.getElementById('btn-request-code');
 
   if (!email || !email.includes('@')) { msgEl.textContent = '请先输入有效的邮箱地址'; return; }
+  if (!username) { msgEl.textContent = '请先填写您的用户名（如：张三）再获取验证码'; return; }
 
   btn.disabled = true; btn.textContent = '发送中...';
   try {
     const res = await fetch('/api/request-code', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, username })
     });
     const data = await res.json();
     if (res.ok && data.ok) {
@@ -838,7 +806,6 @@ async function submitAuth() {
   }
 }
 
-/* ================== 公告和后台 ================== */
 async function openAdminPanel() {
   document.getElementById('auth-menu').style.display = 'none';
   showPage('page-admin');
@@ -856,7 +823,6 @@ async function openAdminPanel() {
     const res = await fetch('/api/admin-users');
     const data = await res.json();
     if (res.ok && data.ok) {
-      // 渲染用户
       if (data.users.length === 0) tbodyUser.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">暂无注册用户</td></tr>';
       else tbodyUser.innerHTML = data.users.map(u => `
         <tr>
@@ -866,27 +832,25 @@ async function openAdminPanel() {
           <td>${u.email !== ADMIN_EMAIL ? `<button class="btn btn-ghost danger" onclick="adminDeleteUser('${u.email}', 'direct_delete')">强制删除</button>` : '-'}</td>
         </tr>`).join('');
 
-      // 渲染待发送验证码
       if (!data.verifyQueue || data.verifyQueue.length === 0) {
         tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">暂无待发送验证码</td></tr>';
       } else {
         tbodyVerify.innerHTML = data.verifyQueue.map(q => {
           const t = new Date(q.time);
           const timeStr = `${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-          const uname = q.email.split('@')[0] || '同学'; // 简易用户名获取
+          const displayName = q.username || '同学'; 
           return `<tr>
             <td>${esc(q.email)}</td>
             <td style="font-weight:700; color:#4f6ef7; font-size:16px;">${q.code}</td>
             <td class="muted">${timeStr}</td>
             <td>
-              <button class="btn btn-ghost" onclick="copyVerifyTemplate(decodeURIComponent('${jsStr(uname)}'), '${q.code}')">复制模板</button>
+              <button class="btn btn-ghost" onclick="copyVerifyTemplate(decodeURIComponent('${jsStr(displayName)}'), '${q.code}')">复制模板</button>
               <button class="btn btn-ghost danger" onclick="adminDeleteVerify('${q.email}')">作废</button>
             </td>
           </tr>`;
         }).join('');
       }
 
-      // 渲染待注销队列
       if (!data.deleteQueue || data.deleteQueue.length === 0) {
         tbodyDelete.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">暂无待审核申请</td></tr>';
       } else {
@@ -932,7 +896,7 @@ async function adminDeleteVerify(email) {
     const data = await res.json();
     if (res.ok && data.ok) {
       toast('验证码已作废');
-      openAdminPanel(); // 刷新后台
+      openAdminPanel(); 
     } else {
       toast(data.error || '操作失败');
     }
@@ -959,7 +923,6 @@ async function saveNotice() {
   } catch (e) { toast('保存失败'); }
 }
 
-/* ================== 进度同步 ================== */
 async function uploadProgress() {
   const progObj = {};
   DB.banks.forEach(b => { progObj[b.id] = b.progress; });
@@ -990,7 +953,6 @@ async function downloadProgress() {
   } catch(e) { toast('拉取失败，请检查网络'); }
 }
 
-/* ================== 修改密码 ================== */
 function openPwdModal() {
   document.getElementById('auth-menu').style.display = 'none';
   document.getElementById('pwd-modal').classList.add('show');
@@ -1026,7 +988,6 @@ async function submitNewPassword() {
   } catch (e) { msg.style.color = '#ef4444'; msg.textContent = '网络错误'; } finally { btn.disabled = false; }
 }
 
-/* ================== 数据层与基础业务 ================== */
 let DB = { banks: [] };
 async function loadDB(){
   if (CURRENT_USER.role === 'guest') {
@@ -1105,7 +1066,6 @@ function updateSchedule(p, ok){
 }
 function isDue(p){ return !!(p && !p.mastered && p.nextReview && p.nextReview <= Date.now()); }
 
-/* 题库解析 */
 function normalizeOptions(opts){
   if(!opts) return [];
   if(Array.isArray(opts)){
@@ -1738,7 +1698,6 @@ function enterChapter(name, unlocked){
 }
 function toggleForceUnlock(){ if(!CH.bank)return; CH.bank.forceUnlock=!CH.bank.forceUnlock; saveLocalData(); renderChapters(); toast(CH.bank.forceUnlock?'已解除章节限制':'已恢复章节限制'); }
 
-// 判断是否是示例题库，绕过登录校验
 function requireAuth(featureName, isDemo=false){
   if(CURRENT_USER.role === 'guest' && !isDemo){
     toast('该功能需要登录后使用');
@@ -1748,7 +1707,6 @@ function requireAuth(featureName, isDemo=false){
   return true;
 }
 
-// 包含 AI 答案的完整示例题库
 const SAMPLE_BANK = {
   name: "示例：计算机网络 期末题库",
   subject: "计算机网络",
