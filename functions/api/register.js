@@ -4,14 +4,12 @@ export async function onRequestPost(context) {
     const { email, password, verifyCode, username } = await request.json();
     if (!email || !password || !verifyCode || !username) throw new Error('请填写所有必填项');
     
-    // 密码规范校验
     if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(password)) {
       throw new Error('密码至少6位，且必须包含字母和数字');
     }
 
     const codeKey = `verify:code:${email}`;
     const savedCode = await QUIZ_KV.get(codeKey);
-    
     if (!savedCode || savedCode !== verifyCode) {
       throw new Error('验证码错误或已过期');
     }
@@ -19,7 +17,6 @@ export async function onRequestPost(context) {
     const userKey = `user:${email}`;
     if (await QUIZ_KV.get(userKey)) throw new Error('该邮箱已注册');
 
-    // 写入用户数据
     const userData = { email, username, password: btoa(password), createdAt: Date.now() };
     await QUIZ_KV.put(userKey, JSON.stringify(userData));
 
@@ -30,7 +27,7 @@ export async function onRequestPost(context) {
       await QUIZ_KV.put('admin:userlist', JSON.stringify(users));
     } catch(e) {}
 
-    // 修复点：销毁验证码，并从管理员待发送队列中移除
+    // 核心修复：销毁验证码，并从管理员队列彻底移除
     try {
       await QUIZ_KV.delete(codeKey);
       await QUIZ_KV.delete(`verify:cool:${email}`);
