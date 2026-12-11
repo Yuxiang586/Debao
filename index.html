@@ -644,7 +644,6 @@ function updateUIByRole() {
   document.getElementById('sync-bar').style.display = isGuest ? 'none' : 'flex';
   
   document.getElementById('menu-change-pwd').style.display = isGuest ? 'none' : 'block';
-  // 管理员不显示注销按钮
   document.getElementById('menu-request-delete').style.display = isGuest ? 'none' : (isAdmin ? 'none' : 'block');
   document.getElementById('menu-admin').style.display = isAdmin ? 'block' : 'none';
 
@@ -708,6 +707,7 @@ async function submitDeleteRequest() {
     if (res.ok && data.ok) {
       toast('申请已提交，请等待管理员审核');
       closeDeleteModal();
+      doLogout(); // 新增：提交后直接登出，防止带着旧凭证请求
     } else {
       msg.textContent = data.error || '提交失败';
     }
@@ -873,11 +873,15 @@ async function openAdminPanel() {
         tbodyVerify.innerHTML = data.verifyQueue.map(q => {
           const t = new Date(q.time);
           const timeStr = `${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+          const uname = q.email.split('@')[0] || '同学'; // 简易用户名获取
           return `<tr>
             <td>${esc(q.email)}</td>
             <td style="font-weight:700; color:#4f6ef7; font-size:16px;">${q.code}</td>
             <td class="muted">${timeStr}</td>
-            <td><button class="btn btn-ghost" onclick="copyText('${q.code}')">复制</button></td>
+            <td>
+              <button class="btn btn-ghost" onclick="copyVerifyTemplate(decodeURIComponent('${jsStr(uname)}'), '${q.code}')">复制模板</button>
+              <button class="btn btn-ghost danger" onclick="adminDeleteVerify('${q.email}')">作废</button>
+            </td>
           </tr>`;
         }).join('');
       }
@@ -910,6 +914,29 @@ async function openAdminPanel() {
     tbodyVerify.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>`;
     tbodyDelete.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>`;
   }
+}
+
+function copyVerifyTemplate(username, code) {
+  const template = `亲爱的${username}同学，你好：\n\n我们收到了你注册「期末刷题系统」的申请。你的专属验证码如下：\n\n    👉 ${code} 👈\n\n请打开网站 https://321321.cloud ，在注册页面输入此验证码以完成账号创建。\n\n⚠️ 提示\n1. 该验证码有效期为 1 小时，请尽快使用。\n2. 为了你的账号安全，请勿将此验证码泄露给他人。\n3.如果这不是你本人的操作，请忽略此消息。\n\n祝你期末复习顺利！`;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(template).then(()=>toast('邀请模板已复制')).catch(()=>fallbackCopy(template));
+  }else fallbackCopy(template);
+}
+
+async function adminDeleteVerify(email) {
+  if (!confirm(`确定作废 ${email} 的验证码吗？作废后该用户无法使用旧验证码注册。`)) return;
+  try {
+    const res = await fetch('/api/delete-verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      toast('验证码已作废');
+      openAdminPanel(); // 刷新后台
+    } else {
+      toast(data.error || '操作失败');
+    }
+  } catch(e) { toast('网络错误'); }
 }
 
 function copyText(text) {
@@ -1711,6 +1738,7 @@ function enterChapter(name, unlocked){
 }
 function toggleForceUnlock(){ if(!CH.bank)return; CH.bank.forceUnlock=!CH.bank.forceUnlock; saveLocalData(); renderChapters(); toast(CH.bank.forceUnlock?'已解除章节限制':'已恢复章节限制'); }
 
+// 判断是否是示例题库，绕过登录校验
 function requireAuth(featureName, isDemo=false){
   if(CURRENT_USER.role === 'guest' && !isDemo){
     toast('该功能需要登录后使用');
@@ -1720,6 +1748,7 @@ function requireAuth(featureName, isDemo=false){
   return true;
 }
 
+// 包含 AI 答案的完整示例题库
 const SAMPLE_BANK = {
   name: "示例：计算机网络 期末题库",
   subject: "计算机网络",
