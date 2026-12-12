@@ -17,6 +17,8 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .btn:disabled{opacity:.38;cursor:not-allowed}
 .btn-primary{background:#4f6ef7;border-color:#4f6ef7;color:#fff}
 .btn-primary:hover{background:#3d59d8}
+.btn-black{background:#333;border-color:#333;color:#fff}
+.btn-black:hover{background:#000}
 .btn-ghost{border-color:transparent;color:#8a92a6}
 .btn-ghost:hover{background:#f0f2f8;color:#1f2430}
 .btn.danger{color:#ef4444}
@@ -166,6 +168,14 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .chapter-bar div{height:100%;background:#22c55e;width:0;transition:width .25s}
 .chapter-state{font-size:12.5px;font-weight:600;flex:none;text-align:center;min-width:60px}
 
+/* 编辑页专用样式 */
+.edit-q-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid #e6e8f0;}
+.edit-q-header{font-weight:600;font-size:14.5px;color:#1f2430;margin-bottom:12px;display:flex;justify-content:space-between;}
+.edit-label{display:block;font-size:12.5px;color:#8a92a6;margin:10px 0 6px;}
+.edit-input{width:100%;padding:10px;border:1px solid #e6e8f0;border-radius:8px;font-family:inherit;font-size:14px;outline:none;}
+.edit-input:focus{border-color:#4f6ef7;}
+.edit-opt-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+
 .modal-mask{position:fixed;inset:0;background:rgba(20,24,40,.5);z-index:300;display:none;align-items:flex-end;justify-content:center;}
 .modal-mask.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .25s;}
@@ -257,6 +267,18 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </main>
 </section>
 
+<!-- 编辑题目页面 -->
+<section id="page-edit-questions" class="page">
+  <header class="topbar">
+    <button class="btn btn-ghost" onclick="goHome()">← 返回</button>
+    <h1 id="edit-page-title">编辑题目</h1>
+    <button class="btn btn-primary" id="btn-save-edits" onclick="saveAllQuestionsEdit()">保存修改</button>
+  </header>
+  <main>
+    <div id="edit-q-container"></div>
+  </main>
+</section>
+
 <!-- 云端管理页面 -->
 <section id="page-cloud" class="page">
   <header class="topbar">
@@ -266,8 +288,14 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <main>
     <div class="card">
       <h2>☁️ 管理云端题库</h2>
-      <p class="desc">勾选需要上传的题库。注意：上传时会将当前本地做题进度一并同步。</p>
-      <div id="cloud-bank-list"></div>
+      <p class="desc" style="line-height:1.8;">
+        <b>💡 同步说明：</b><br>
+        1. 请在下方勾选你需要备份到云端的题库。<br>
+        2. 点击底部按钮后，系统会将<b>题库内容</b>以及你<b>当前的做题进度</b>合并上传。<br>
+        3. 若后续在本地修改了题目，请重新勾选并上传以覆盖云端。<br>
+        4. 如果你在多台设备登录，可在云端题库右侧点击「拉取进度」以覆盖当前设备。
+      </p>
+      <div id="cloud-bank-list" style="margin-top:16px;"></div>
       <button class="btn btn-primary" style="width:100%; margin-top:16px;" onclick="syncSelectedToCloud()">上传选中题库到云端</button>
     </div>
   </main>
@@ -356,7 +384,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <div class="progress-bar"><div id="q-progress-fill"></div></div>
     </div>
     <div class="quiz-timer" id="q-timer">00:00</div>
-    <button class="btn" onclick="openEditQModal()" style="padding:6px 12px; font-size:13px; margin-right:4px;">编辑</button>
     <button class="btn" onclick="openSheet()" style="padding:6px 12px; font-size:13px;">题号</button>
   </header>
   <main id="quiz-main"></main>
@@ -373,7 +400,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <div class="quiz-progress-text"><span id="r-index">1</span> / <span id="r-total">1</span></div>
       <div class="progress-bar"><div id="r-progress-fill"></div></div>
     </div>
-    <button class="btn" onclick="openEditQModal()" style="padding:6px 12px; font-size:13px; margin-right:4px;">编辑</button>
     <button class="btn" onclick="openSheet()" style="padding:6px 12px; font-size:13px; margin-right:4px;">题号</button>
     <button class="btn" id="btn-toggle-answer" onclick="toggleRecallAnswer()" style="padding:6px 12px; font-size:13px;">隐藏答案</button>
   </header>
@@ -554,32 +580,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 编辑题目弹窗 -->
-<div class="modal-mask" id="edit-q-modal">
-  <div class="modal-box" style="max-height: 90vh;">
-    <div class="modal-title" style="text-align:center;padding-top:24px">编辑题目</div>
-    <div class="modal-body" style="padding:20px 24px">
-      <label class="scope-label">题干</label>
-      <textarea id="edit-q-stem" class="import-textarea" style="height:60px; font-family:inherit; margin-bottom:10px;"></textarea>
-      
-      <label class="scope-label">选项 (格式: A. xxx，换行分隔，可留空)</label>
-      <textarea id="edit-q-options" class="import-textarea" style="height:80px; font-family:inherit; margin-bottom:10px;" placeholder="A. 选项1&#10;B. 选项2"></textarea>
-      
-      <label class="scope-label">正确答案 (多选逗号分隔，如 A,B)</label>
-      <input type="text" id="edit-q-answer" class="login-input" placeholder="如: A 或 A,C">
-      
-      <label class="scope-label">解析</label>
-      <textarea id="edit-q-exp" class="import-textarea" style="height:60px; font-family:inherit; margin-bottom:10px;"></textarea>
-      
-      <div id="edit-q-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn" onclick="closeEditQModal()">取消</button>
-      <button class="btn btn-primary" onclick="saveQEdit()">保存修改</button>
-    </div>
-  </div>
-</div>
-
 <script>
 const STORE_KEY = 'final_quiz_bank_v1';
 const DAY = 86400000;
@@ -659,6 +659,7 @@ const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题�
 let CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
 let AUTH_MODE = 'login';
 let codeCountdownTimer = null;
+let editingBankId = null; // 当前正在编辑题目的题库ID
 
 let DB = { banks: [] };
 let localBanks = []; 
@@ -734,6 +735,91 @@ function doLogout() {
   updateUIByRole();
   goHome();
   toast('已退出登录');
+}
+
+/* ================== 编辑题目（全览页） ================== */
+function openEditQuestionsPage(bankId) {
+  editingBankId = bankId;
+  const bank = DB.banks.find(x => x.id === bankId);
+  if (!bank) return;
+
+  document.getElementById('edit-page-title').textContent = `编辑题目 - ${bank.name}`;
+  const container = document.getElementById('edit-q-container');
+  
+  if (bank.questions.length === 0) {
+    container.innerHTML = '<p class="muted" style="text-align:center;">暂无题目</p>';
+    showPage('page-edit-questions');
+    return;
+  }
+
+  container.innerHTML = bank.questions.map((q, idx) => {
+    let optionsHtml = '';
+    if (q.options && q.options.length > 0) {
+      optionsHtml = q.options.map(o => `
+        <div class="edit-opt-row">
+          <span style="font-weight:bold; width:20px;">${o.key}</span>
+          <input type="text" class="edit-input edit-opt" data-key="${o.key}" value="${esc(o.text)}">
+        </div>
+      `).join('');
+    } else {
+      optionsHtml = '<p class="muted" style="font-size:12px;">无选项</p>';
+    }
+
+    return `<div class="edit-q-card" data-index="${idx}">
+      <div class="edit-q-header">
+        <span>第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}</span>
+      </div>
+      
+      <label class="edit-label">题干</label>
+      <textarea class="edit-input edit-stem" style="height:60px;">${esc(q.stem)}</textarea>
+      
+      <label class="edit-label">选项 (如无选项可忽略)</label>
+      <div class="edit-options">
+        ${optionsHtml}
+      </div>
+      
+      <label class="edit-label">正确答案 (多选逗号分隔，如 A,B)</label>
+      <input type="text" class="edit-input edit-answer" value="${esc((q.answer||[]).join(','))}">
+      
+      <label class="edit-label">解析</label>
+      <textarea class="edit-input edit-exp" style="height:60px;">${esc(q.explanation || '')}</textarea>
+    </div>`;
+  }).join('');
+
+  showPage('page-edit-questions');
+}
+
+function saveAllQuestionsEdit() {
+  if (!editingBankId) return;
+  const bank = DB.banks.find(x => x.id === editingBankId);
+  if (!bank) return;
+
+  const cards = document.querySelectorAll('.edit-q-card');
+  cards.forEach(card => {
+    const idx = parseInt(card.dataset.index);
+    const q = bank.questions[idx];
+    
+    q.stem = card.querySelector('.edit-stem').value.trim();
+    
+    const optInputs = card.querySelectorAll('.edit-opt');
+    if (optInputs.length > 0) {
+      q.options = Array.from(optInputs).map(inp => ({
+        key: inp.dataset.key,
+        text: inp.value.trim()
+      })).filter(o => o.text);
+    } else {
+      q.options = [];
+    }
+
+    const ansStr = card.querySelector('.edit-answer').value.trim();
+    q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
+
+    q.explanation = card.querySelector('.edit-exp').value.trim();
+  });
+
+  saveLocalData();
+  toast('修改已保存！如需备份请前往云端管理手动同步。');
+  goHome();
 }
 
 /* ================== 云端管理逻辑 ================== */
@@ -846,10 +932,8 @@ async function loadDB() {
           cb.isCloud = true;
           const idx = localBanks.findIndex(lb => lb.id === cb.id);
           if (idx === -1) {
-            // 云端有，本地没有，直接加入
             localBanks.push(cb);
           } else {
-            // 本地有，云端也有。以本地内容为准（避免覆盖本地修改），但加上云端标识
             localBanks[idx].isCloud = true;
           }
         });
@@ -867,10 +951,9 @@ function saveLocalData() {
   } catch(e){ alert('本地存储空间不足，请清理'); }
 }
 
-/* ================== 编辑逻辑 ================== */
-let editingBankId = null;
+let renamingBankId = null;
 function openEditBankModal(bankId) {
-  editingBankId = bankId;
+  renamingBankId = bankId;
   const b = DB.banks.find(x => x.id === bankId);
   if (!b) return;
   document.getElementById('edit-bank-name').value = b.name;
@@ -878,12 +961,12 @@ function openEditBankModal(bankId) {
 }
 function closeEditBankModal() {
   document.getElementById('edit-bank-modal').classList.remove('show');
-  editingBankId = null;
+  renamingBankId = null;
 }
 function saveBankName() {
   const val = document.getElementById('edit-bank-name').value.trim();
   if (!val) return toast('名称不能为空');
-  const b = DB.banks.find(x => x.id === editingBankId);
+  const b = DB.banks.find(x => x.id === renamingBankId);
   if (b) {
     b.name = val;
     saveLocalData();
@@ -891,66 +974,6 @@ function saveBankName() {
     closeEditBankModal();
     toast('名称已修改，请手动重新同步至云端');
   }
-}
-
-let editingQIndex = -1;
-let editingBankRef = null;
-let editingContext = '';
-
-function openEditQModal() {
-  let q, bank, list, pos;
-  if (document.getElementById('page-quiz').classList.contains('active')) {
-    bank = S.bank; list = S.list; pos = S.pos; q = bank.questions[list[pos]];
-    editingContext = 'quiz';
-  } else if (document.getElementById('page-recall').classList.contains('active')) {
-    bank = R.bank; list = R.list; pos = R.pos; q = bank.questions[list[pos]];
-    editingContext = 'recall';
-  } else {
-    return;
-  }
-
-  editingBankRef = bank;
-  editingQIndex = list[pos];
-
-  document.getElementById('edit-q-stem').value = q.stem;
-  document.getElementById('edit-q-options').value = (q.options || []).map(o => `${o.key}. ${o.text}`).join('\n');
-  document.getElementById('edit-q-answer').value = (q.answer || []).join(',');
-  document.getElementById('edit-q-exp').value = q.explanation || '';
-  
-  document.getElementById('edit-q-modal').classList.add('show');
-}
-
-function closeEditQModal() {
-  document.getElementById('edit-q-modal').classList.remove('show');
-  editingBankRef = null;
-  editingQIndex = -1;
-}
-
-function saveQEdit() {
-  if (!editingBankRef || editingQIndex < 0) return;
-  const q = editingBankRef.questions[editingQIndex];
-
-  q.stem = document.getElementById('edit-q-stem').value.trim();
-  
-  const optStr = document.getElementById('edit-q-options').value.trim();
-  q.options = optStr ? optStr.split('\n').map(line => {
-    const m = line.match(/^\s*([A-Za-z])\s*[.、．:：)）]\s*(.+)$/);
-    if (m) return { key: m[1].toUpperCase(), text: m[2].trim() };
-    return { key: String.fromCharCode(65 + q.options.length), text: line.trim() };
-  }).filter(o => o.text) : [];
-
-  const ansStr = document.getElementById('edit-q-answer').value.trim();
-  q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
-
-  q.explanation = document.getElementById('edit-q-exp').value.trim();
-
-  saveLocalData();
-  closeEditQModal();
-  
-  if (editingContext === 'quiz') renderQuiz();
-  else if (editingContext === 'recall') renderRecall();
-  
-  toast('修改已保存，请手动重新同步至云端');
 }
 
 function resetBankProgress(bankId) {
@@ -1031,6 +1054,7 @@ function renderBankList() {
         <button class="btn" ${fav ? '' : 'disabled'} onclick="if(requireAuth('收藏', ${isDemo})) startQuiz('${bid}','fav')">收藏${fav ? ' ('+fav+')' : ''}</button>
         <button class="btn" onclick="exportWrongQuestions('${bid}')" ${wrong ? '' : 'disabled'}>导出错题</button>
         <button class="btn btn-ghost" onclick="exportBank('${bid}')">导出题库</button>
+        <button class="btn btn-black" onclick="openEditQuestionsPage('${bid}')">编辑题目</button>
         <button class="btn btn-ghost danger" onclick="resetBankProgress('${bid}')">重置进度</button>
         <button class="btn btn-ghost danger" onclick="deleteBank('${bid}')">删除</button>
       </div>
