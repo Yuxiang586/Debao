@@ -55,7 +55,7 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 .empty p{margin-bottom:8px;line-height:1.7}
 
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
-.card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .card h2 .step{width:22px;height:22px;border-radius:50%;background:#4f6ef7;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
 .card p.desc{font-size:13.5px;color:#5a6478;line-height:1.8;margin-bottom:12px}
 .prompt-box{background:#1e2233;color:#c8d0e8;padding:16px;border-radius:12px;font-size:12.5px;line-height:1.75;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;margin-bottom:12px;}
@@ -69,6 +69,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .msg.ok{background:#f0fdf4;color:#15803d}
 .msg.err{background:#fef2f2;color:#b91c1c}
 
+/* 进度条 */
 .import-progress-wrap{height:6px;background:#eef0f6;border-radius:3px;overflow:hidden;margin-top:12px;display:none;}
 .import-progress-wrap.show{display:block;}
 #import-progress-bar{height:100%;background:linear-gradient(90deg,#4f6ef7,#7c92ff);width:0;transition:width .2s;}
@@ -236,6 +237,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .cloud-list-item label{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:500;flex:1;}
 .cloud-list-item input[type=checkbox]{width:18px;height:18px;accent-color:#4f6ef7;}
 
+.upload-modal-mask{position:fixed;inset:0;background:rgba(20,24,40,.6);z-index:999;display:none;align-items:center;justify-content:center;}
+.upload-modal-mask.show{display:flex;}
+.upload-modal-box{background:#fff;padding:30px;border-radius:16px;width:80%;max-width:300px;text-align:center;}
+.upload-progress-bar-wrap{height:8px;background:#eef0f6;border-radius:4px;overflow:hidden;margin-top:20px;}
+#global-upload-progress{height:100%;background:#4f6ef7;width:0;transition:width .2s;}
+
 @media(max-width:520px){main{padding:14px}.bank-stats{gap:6px}.stat{padding:8px 4px}.stat b{font-size:15px}.q-stem{font-size:15.5px}.bank-actions .btn{font-size:12.5px;padding:6px 10px}.chapter-item{flex-wrap:wrap}.chapter-state{min-width:auto}}
 </style>
 </head>
@@ -275,6 +282,12 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <button class="btn btn-primary" id="btn-save-edits" onclick="saveAllQuestionsEdit()">保存修改</button>
   </header>
   <main>
+    <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+      <select id="edit-filter-chapter" class="num-input" style="flex:1; width:auto;" onchange="filterEditQuestions()">
+        <option value="all">全部章节</option>
+      </select>
+      <input type="number" id="edit-filter-num" class="num-input" placeholder="题号定位" style="width:100px;" onchange="filterEditQuestions()">
+    </div>
     <div id="edit-q-container"></div>
   </main>
 </section>
@@ -357,7 +370,9 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <h2><span class="step">1</span>用 AI 把题库整理成统一格式</h2>
       <p class="desc">复制下面的提示词发给 AI，把你的题库内容发过去，AI 会输出统一格式的 JSON。</p>
       <pre id="ai-prompt" class="prompt-box"></pre>
-      <button class="btn btn-primary" onclick="copyPrompt()">📋 复制提示词</button>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" onclick="copyPrompt()">📋 复制提示词</button>
+      </div>
     </div>
     <div class="card">
       <h2><span class="step">2</span>导入 JSON 题库</h2>
@@ -472,8 +487,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <div id="scope-exam-wrap" style="display:none">
         <label class="scope-label">组题数量</label>
         <div class="scope-range-row">
-          <input type="range" id="scope-exam-range" min="1" max="100" value="30" oninput="onExamRangeInput(this.value)">
-          <input type="number" id="scope-exam-num" min="1" max="100" value="30" class="num-input" oninput="onExamNumInput(this.value)">
+          <input type="range" id="scope-exam-range" min="1" max="300" value="30" oninput="onExamRangeInput(this.value)">
+          <input type="number" id="scope-exam-num" min="1" max="300" value="30" class="num-input" oninput="onExamNumInput(this.value)">
         </div>
         <p class="muted" id="scope-exam-hint" style="margin-top:10px"></p>
       </div>
@@ -580,6 +595,17 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
+<!-- 全局上传进度条弹窗 -->
+<div class="upload-modal-mask" id="upload-modal">
+  <div class="upload-modal-box">
+    <div style="font-size:18px;font-weight:600;margin-bottom:10px;" id="upload-modal-title">正在上传至云端...</div>
+    <div class="muted" style="font-size:13px;">请稍候，请不要关闭页面</div>
+    <div class="upload-progress-bar-wrap">
+      <div id="global-upload-progress"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 const STORE_KEY = 'final_quiz_bank_v1';
 const DAY = 86400000;
@@ -590,9 +616,9 @@ const ADMIN_EMAIL = 'caidebao2021@outlook.com';
 const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题库的原始内容（Word/PDF 复制的文字、图片识别文字、老师划的重点题等）发给你。请你把它们整理成下面规定的统一 JSON 格式。
 
 【硬性要求】
-1. 只输出一个合法的 JSON 对象，不要输出任何解释、开场白、总结。
-2. 不要用 Markdown 代码块包裹（不要出现 \`\`\`json 和 \`\`\`）。
-3. JSON 必须能被 JSON.parse 直接解析。
+1. 请直接生成一个名为 \`题库名称.json\` 的文件供我下载（如果你的运行环境支持 Artifacts/文件生成等高级功能，请务必直接生成文件）。
+2. 如果你的环境不支持生成文件，请**必须**将最终的 JSON 输出在一个 Markdown 的 json 代码块中（即使用 \`\`\`json 和 \`\`\` 包裹），并在上方提示我“点击代码块右上角的复制/下载按钮保存为 .json 文件”。
+3. JSON 必须能被 JSON.parse 直接解析，不要输出任何多余的解释、开场白、总结。
 
 【输出结构】
 {
@@ -639,7 +665,7 @@ const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题�
    - 凡是 source 为 "ai" 的题，explanation 里要写明你的推断依据
 5. explanation：有原解析就精简保留；没有就自己写，控制在 80 字以内，说清考点。
 6. stem：只保留题干本身，去掉"1."、"（1）"这类题号，不要把选项内容混进题干。
-7. 数学公式使用 LaTeX 行内语法，例如 $\\int_0^1 x^2 dx$；不要输出图片、不要用特殊字符画公式。
+7. 数学公式使用 LaTeX 行内语法，例如 $\\\\int_0^1 x^2 dx$；不要输出图片、不要用特殊字符画公式。
 8. 不要遗漏题目，不要合并题目，不要自己编造原题库里没有的题。
 9. id 从 "q1" 开始顺序编号，保证唯一。
 10. chapter 字段尽量填写，这样刷题系统才能生成章节闯关和按章节练习。
@@ -652,14 +678,15 @@ const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题�
   - 每道题是否都有 stem 和 answer
   - 选择题的每个 answer 值是否都能在 options 的 key 中找到
   - judge 题的 answer 是否只有 "A" 或 "B"
-第四步：只输出最终的 JSON。
+第四步：按硬性要求输出最终的 JSON。
 
 现在开始，我会在下面发送题库内容。`;
 
 let CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
 let AUTH_MODE = 'login';
 let codeCountdownTimer = null;
-let editingBankId = null; // 当前正在编辑题目的题库ID
+let editingBankId = null; 
+let currentEditFilter = { chapter: 'all', num: '' }; 
 
 let DB = { banks: [] };
 let localBanks = []; 
@@ -737,22 +764,58 @@ function doLogout() {
   toast('已退出登录');
 }
 
-/* ================== 编辑题目（全览页） ================== */
+/* ================== 题目编辑页逻辑 ================== */
 function openEditQuestionsPage(bankId) {
   editingBankId = bankId;
   const bank = DB.banks.find(x => x.id === bankId);
   if (!bank) return;
 
   document.getElementById('edit-page-title').textContent = `编辑题目 - ${bank.name}`;
+  
+  // 渲染章节筛选下拉框
+  const chapterSelect = document.getElementById('edit-filter-chapter');
+  const chapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
+  chapterSelect.innerHTML = '<option value="all">全部章节</option>' + 
+    chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('');
+  
+  document.getElementById('edit-filter-num').value = '';
+  currentEditFilter = { chapter: 'all', num: '' };
+
+  renderEditQuestionsList();
+  showPage('page-edit-questions');
+}
+
+function filterEditQuestions() {
+  currentEditFilter.chapter = document.getElementById('edit-filter-chapter').value;
+  currentEditFilter.num = document.getElementById('edit-filter-num').value.trim();
+  renderEditQuestionsList();
+}
+
+function renderEditQuestionsList() {
+  const bank = DB.banks.find(x => x.id === editingBankId);
+  if (!bank) return;
   const container = document.getElementById('edit-q-container');
   
-  if (bank.questions.length === 0) {
-    container.innerHTML = '<p class="muted" style="text-align:center;">暂无题目</p>';
-    showPage('page-edit-questions');
+  // 过滤题目
+  let displayQuestions = bank.questions.map((q, idx) => ({ q, originalIndex: idx }));
+  
+  if (currentEditFilter.chapter !== 'all') {
+    displayQuestions = displayQuestions.filter(item => (item.q.chapter || '未分类') === currentEditFilter.chapter);
+  }
+  if (currentEditFilter.num) {
+    const targetNum = parseInt(currentEditFilter.num) - 1;
+    displayQuestions = displayQuestions.filter(item => item.originalIndex === targetNum);
+  }
+
+  if (displayQuestions.length === 0) {
+    container.innerHTML = '<p class="muted" style="text-align:center; padding:20px;">没有找到符合条件的题目</p>';
     return;
   }
 
-  container.innerHTML = bank.questions.map((q, idx) => {
+  container.innerHTML = displayQuestions.map(item => {
+    const q = item.q;
+    const idx = item.originalIndex;
+
     let optionsHtml = '';
     if (q.options && q.options.length > 0) {
       optionsHtml = q.options.map(o => `
@@ -785,11 +848,9 @@ function openEditQuestionsPage(bankId) {
       <textarea class="edit-input edit-exp" style="height:60px;">${esc(q.explanation || '')}</textarea>
     </div>`;
   }).join('');
-
-  showPage('page-edit-questions');
 }
 
-function saveAllQuestionsEdit() {
+async function saveAllQuestionsEdit() {
   if (!editingBankId) return;
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
@@ -818,8 +879,14 @@ function saveAllQuestionsEdit() {
   });
 
   saveLocalData();
-  toast('修改已保存！如需备份请前往云端管理手动同步。');
-  goHome();
+  
+  // 如果是云端题库，自动触发上传逻辑
+  if (bank.isCloud && CURRENT_USER.role !== 'guest') {
+    await syncSelectedToCloud([bank.id]);
+  } else {
+    toast('修改已保存！如需备份请前往云端管理手动同步。');
+    goHome();
+  }
 }
 
 /* ================== 云端管理逻辑 ================== */
@@ -865,22 +932,35 @@ async function pullProgressFromCloud(bankId) {
   } catch(e) { toast('网络错误'); }
 }
 
-async function syncSelectedToCloud() {
-  const checks = document.querySelectorAll('.cloud-check:checked');
-  if (checks.length === 0) { toast('请至少勾选一个题库'); return; }
+async function syncSelectedToCloud(explicitIds) {
+  let selectedIds = explicitIds;
+  if (!selectedIds) {
+    const checks = document.querySelectorAll('.cloud-check:checked');
+    if (checks.length === 0) { toast('请至少勾选一个题库'); return; }
+    selectedIds = Array.from(checks).map(c => c.value);
+  }
 
-  const selectedIds = Array.from(checks).map(c => c.value);
-  
-  if (!confirm('上传会将当前做题进度一并同步。如果你本地题库多于云端，全量上传会覆盖云端其他未显示的题库，但系统会自动合并。确定上传吗？')) return;
+  if (!explicitIds && !confirm('上传会将当前做题进度一并同步。确定上传吗？')) return;
 
-  const btn = document.querySelector('#page-cloud .btn-primary');
-  btn.disabled = true; btn.textContent = '上传中...';
+  // 显示进度条
+  const uploadModal = document.getElementById('upload-modal');
+  const progressBar = document.getElementById('global-upload-progress');
+  uploadModal.classList.add('show');
+  progressBar.style.width = '10%';
 
   try {
     const res = await fetch('/api/banks');
     const data = await res.json();
     let cloudBanks = data.banks || [];
     
+    // 模拟动画
+    let p = 10;
+    const timer = setInterval(() => {
+      p += Math.random() * 15;
+      if (p > 90) p = 90;
+      progressBar.style.width = p + '%';
+    }, 200);
+
     selectedIds.forEach(id => {
       const localB = localBanks.find(b => b.id === id);
       if (localB) {
@@ -898,18 +978,23 @@ async function syncSelectedToCloud() {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cloudBanks)
     });
 
+    clearInterval(timer);
+    progressBar.style.width = '100%';
+
     if (saveRes.ok) {
-      saveLocalData();
-      toast('同步成功！');
-      await loadDB();
-      goHome();
+      setTimeout(() => {
+        uploadModal.classList.remove('show');
+        saveLocalData();
+        toast('同步成功！');
+        loadDB().then(() => goHome());
+      }, 500);
     } else {
+      uploadModal.classList.remove('show');
       toast('云端保存失败');
     }
   } catch(e) {
+    uploadModal.classList.remove('show');
     toast('网络错误');
-  } finally {
-    btn.disabled = false; btn.textContent = '上传选中题库到云端';
   }
 }
 
@@ -1053,7 +1138,6 @@ function renderBankList() {
         <button class="btn" ${wrong ? '' : 'disabled'} onclick="if(requireAuth('错题重做', ${isDemo})) startQuiz('${bid}','wrong')">错题重做${wrong ? ' ('+wrong+')' : ''}</button>
         <button class="btn" ${fav ? '' : 'disabled'} onclick="if(requireAuth('收藏', ${isDemo})) startQuiz('${bid}','fav')">收藏${fav ? ' ('+fav+')' : ''}</button>
         <button class="btn" onclick="exportWrongQuestions('${bid}')" ${wrong ? '' : 'disabled'}>导出错题</button>
-        <button class="btn btn-ghost" onclick="exportBank('${bid}')">导出题库</button>
         <button class="btn btn-black" onclick="openEditQuestionsPage('${bid}')">编辑题目</button>
         <button class="btn btn-ghost danger" onclick="resetBankProgress('${bid}')">重置进度</button>
         <button class="btn btn-ghost danger" onclick="deleteBank('${bid}')">删除</button>
@@ -1061,6 +1145,35 @@ function renderBankList() {
       ${isGuest && !isDemo ? `<p style="font-size:12px;color:#8a92a6;margin-top:12px;text-align:right">未登录仅开放顺序练习</p>` : ''}
     </div>`;
   }).join('');
+}
+
+async function deleteBank(id) {
+  const b = DB.banks.find(x => x.id === id);
+  if (!b) return;
+  if (!confirm('确定删除题库「' + b.name + '」吗？\n练习记录会一起删除，无法恢复。')) return;
+  
+  // 本地删除
+  DB.banks = DB.banks.filter(x => x.id !== id);
+  localBanks = localBanks.filter(x => x.id !== id);
+  saveLocalData();
+
+  // 如果是云端题库，同步删除云端数据
+  if (b.isCloud && CURRENT_USER.role !== 'guest') {
+    try {
+      const res = await fetch('/api/banks');
+      const data = await res.json();
+      if (data.ok) {
+        let cloudBanks = data.banks || [];
+        cloudBanks = cloudBanks.filter(x => x.id !== id);
+        await fetch('/api/banks', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cloudBanks)
+        });
+      }
+    } catch(e) { console.warn('云端删除失败', e); }
+  }
+
+  renderBankList(); 
+  toast('已删除');
 }
 
 /* ================== 管理员后台 ================== */
@@ -1138,7 +1251,7 @@ async function openAdminPanel() {
   }
 }
 
-/* ================== 核心逻辑（继承自原版） ================== */
+/* ================== 核心逻辑 ================== */
 function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function jsStr(s){ return encodeURIComponent(String(s == null ? '' : s)).replace(/'/g, '%27'); }
@@ -1160,7 +1273,7 @@ function goImport(){
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
   showPage('page-import'); document.getElementById('ai-prompt').textContent = AI_PROMPT;
 }
-function anyModalOpen(){ return !!document.querySelector('.modal-mask.show'); }
+function anyModalOpen(){ return !!document.querySelector('.modal-mask.show') || !!document.querySelector('.upload-modal-mask.show'); }
 
 function updateSchedule(p, ok){
   if(ok){
@@ -1312,10 +1425,16 @@ async function handleImport(){
   const progBar = document.getElementById('import-progress-bar');
 
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
-  const text = document.getElementById('import-text').value.trim();
+  
+  let text = document.getElementById('import-text').value.trim();
   if(!text){ setMsg(msgEl, '请先粘贴 JSON 内容或选择文件', 'err'); return; }
+  
+  // 自动剥离 AI 可能生成的 Markdown 代码块标记
+  text = text.replace(/^```json\s*/i, '').replace(/\s*```$/, '');
+  
   let raw;
   try{ raw = JSON.parse(text); } catch(e){ setMsg(msgEl, 'JSON 解析失败：' + e.message, 'err'); return; }
+  
   let list;
   if(Array.isArray(raw)) list = raw;
   else if(Array.isArray(raw.banks)) list = raw.banks;
@@ -1419,7 +1538,9 @@ function updateExamRange(){
   const max = pool.length; SCOPE.maxExam = max;
   const rangeEl = document.getElementById('scope-exam-range'); const numEl = document.getElementById('scope-exam-num'); const hintEl = document.getElementById('scope-exam-hint');
   if(max <= 0){ rangeEl.disabled = true; numEl.disabled = true; SCOPE.examCount = 0; hintEl.textContent = '无可判分题'; return; }
-  let lo = max <= 30 ? max : 30; let hi = max <= 30 ? max : Math.min(100, max);
+  let lo = max <= 30 ? max : 30; 
+  // 修改：最大限制 300
+  let hi = max <= 30 ? max : Math.min(300, max);
   rangeEl.disabled = lo === hi; numEl.disabled = lo === hi;
   rangeEl.min = lo; rangeEl.max = hi; numEl.min = lo; numEl.max = hi;
   let cur = Math.max(lo, Math.min(hi, SCOPE.examCount)); SCOPE.examCount = cur;
@@ -1729,7 +1850,7 @@ initAuth();
 document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
 document.addEventListener('keydown', e => {
-  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closePwdModal(); closeDeleteModal(); closeEditBankModal(); closeEditQModal(); } return; }
+  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closePwdModal(); closeDeleteModal(); closeEditBankModal(); } return; }
   if(document.getElementById('page-recall').classList.contains('active')){ if(e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); recallNext(); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); recallPrev(); } else if(e.key === ' '){ e.preventDefault(); toggleRecallAnswer(); } return; }
   if(document.getElementById('page-exam').classList.contains('active')){ if(!E || E.submitted) return; if(e.target.tagName === 'TEXTAREA') return; if(e.key === 'ArrowRight'){ e.preventDefault(); examNext(); return; } if(e.key === 'ArrowLeft'){ e.preventDefault(); examPrev(); return; } const q = E.bank.questions[E.list[E.pos]]; if(q && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); examPick(k); } } return; }
   if(!document.getElementById('page-quiz').classList.contains('active')) return;
