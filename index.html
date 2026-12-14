@@ -764,6 +764,51 @@ function doLogout() {
   toast('已退出登录');
 }
 
+/* ================== 修复：修改密码逻辑 ================== */
+function openPwdModal() {
+  document.getElementById('auth-menu').style.display = 'none';
+  document.getElementById('pwd-modal').classList.add('show');
+  document.getElementById('old-pass').value = '';
+  document.getElementById('new-pass').value = '';
+  document.getElementById('new-pass-confirm').value = '';
+  document.getElementById('pwd-msg').textContent = '';
+}
+
+function closePwdModal() { 
+  document.getElementById('pwd-modal').classList.remove('show'); 
+}
+
+async function submitNewPassword() {
+  const oldPass = document.getElementById('old-pass').value.trim();
+  const newPass = document.getElementById('new-pass').value.trim();
+  const confirm = document.getElementById('new-pass-confirm').value.trim();
+  const msg = document.getElementById('pwd-msg');
+  const btn = document.getElementById('btn-submit-pwd');
+
+  if (!oldPass || !newPass) { msg.textContent = '请填写完整'; return; }
+  if (newPass !== confirm) { msg.textContent = '两次新密码输入不一致'; return; }
+  if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(newPass)) { msg.textContent = '新密码至少6位，且包含字母和数字'; return; }
+
+  btn.disabled = true; msg.style.color = '#4f6ef7'; msg.textContent = '正在提交...';
+  
+  try {
+    const res = await fetch('/api/update-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      toast('密码修改成功，请重新登录');
+      closePwdModal(); doLogout();
+    } else {
+      msg.style.color = '#ef4444'; msg.textContent = data.error || '修改失败';
+    }
+  } catch (e) { 
+    msg.style.color = '#ef4444'; msg.textContent = '网络错误'; 
+  } finally { 
+    btn.disabled = false; 
+  }
+}
+
 /* ================== 题目编辑页逻辑 ================== */
 function openEditQuestionsPage(bankId) {
   editingBankId = bankId;
@@ -772,7 +817,6 @@ function openEditQuestionsPage(bankId) {
 
   document.getElementById('edit-page-title').textContent = `编辑题目 - ${bank.name}`;
   
-  // 渲染章节筛选下拉框
   const chapterSelect = document.getElementById('edit-filter-chapter');
   const chapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
   chapterSelect.innerHTML = '<option value="all">全部章节</option>' + 
@@ -796,7 +840,6 @@ function renderEditQuestionsList() {
   if (!bank) return;
   const container = document.getElementById('edit-q-container');
   
-  // 过滤题目
   let displayQuestions = bank.questions.map((q, idx) => ({ q, originalIndex: idx }));
   
   if (currentEditFilter.chapter !== 'all') {
@@ -880,7 +923,6 @@ async function saveAllQuestionsEdit() {
 
   saveLocalData();
   
-  // 如果是云端题库，自动触发上传逻辑
   if (bank.isCloud && CURRENT_USER.role !== 'guest') {
     await syncSelectedToCloud([bank.id]);
   } else {
@@ -942,7 +984,6 @@ async function syncSelectedToCloud(explicitIds) {
 
   if (!explicitIds && !confirm('上传会将当前做题进度一并同步。确定上传吗？')) return;
 
-  // 显示进度条
   const uploadModal = document.getElementById('upload-modal');
   const progressBar = document.getElementById('global-upload-progress');
   uploadModal.classList.add('show');
@@ -953,7 +994,6 @@ async function syncSelectedToCloud(explicitIds) {
     const data = await res.json();
     let cloudBanks = data.banks || [];
     
-    // 模拟动画
     let p = 10;
     const timer = setInterval(() => {
       p += Math.random() * 15;
@@ -998,14 +1038,16 @@ async function syncSelectedToCloud(explicitIds) {
   }
 }
 
-/* ================== 数据库加载与合并 ================== */
+/* ================== 修复：数据库加载与合并（云端优先） ================== */
 async function loadDB() {
+  // 1. 读取本地
   localBanks = [];
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) { localBanks = JSON.parse(raw).banks || []; }
   } catch(e) {}
 
+  // 2. 读取云端并合并
   if (CURRENT_USER.role !== 'guest') {
     try {
       const res = await fetch('/api/banks');
@@ -1017,9 +1059,13 @@ async function loadDB() {
           cb.isCloud = true;
           const idx = localBanks.findIndex(lb => lb.id === cb.id);
           if (idx === -1) {
+            // 云端有，本地没有，直接加入
             localBanks.push(cb);
           } else {
-            localBanks[idx].isCloud = true;
+            // 云端有，本地也有。核心修复：用云端的数据完全覆盖本地（防止修改后换设备不同步）
+            // 但保留本地做题记录（如果云端没有记录的话）
+            cb.progress = cb.progress || localBanks[idx].progress || {};
+            localBanks[idx] = cb;
           }
         });
       }
@@ -1048,7 +1094,8 @@ function closeEditBankModal() {
   document.getElementById('edit-bank-modal').classList.remove('show');
   renamingBankId = null;
 }
-function saveBankName() {
+
+async function saveBankName() {
   const val = document.getElementById('edit-bank-name').value.trim();
   if (!val) return toast('名称不能为空');
   const b = DB.banks.find(x => x.id === renamingBankId);
@@ -1057,7 +1104,13 @@ function saveBankName() {
     saveLocalData();
     renderBankList();
     closeEditBankModal();
-    toast('名称已修改，请手动重新同步至云端');
+    
+    // 修复：如果是云端题库，改名后自动同步
+    if (b.isCloud && CURRENT_USER.role !== 'guest') {
+      await syncSelectedToCloud([b.id]);
+    } else {
+      toast('名称已修改，请手动同步至云端');
+    }
   }
 }
 
@@ -1152,12 +1205,10 @@ async function deleteBank(id) {
   if (!b) return;
   if (!confirm('确定删除题库「' + b.name + '」吗？\n练习记录会一起删除，无法恢复。')) return;
   
-  // 本地删除
   DB.banks = DB.banks.filter(x => x.id !== id);
   localBanks = localBanks.filter(x => x.id !== id);
   saveLocalData();
 
-  // 如果是云端题库，同步删除云端数据
   if (b.isCloud && CURRENT_USER.role !== 'guest') {
     try {
       const res = await fetch('/api/banks');
@@ -1539,7 +1590,6 @@ function updateExamRange(){
   const rangeEl = document.getElementById('scope-exam-range'); const numEl = document.getElementById('scope-exam-num'); const hintEl = document.getElementById('scope-exam-hint');
   if(max <= 0){ rangeEl.disabled = true; numEl.disabled = true; SCOPE.examCount = 0; hintEl.textContent = '无可判分题'; return; }
   let lo = max <= 30 ? max : 30; 
-  // 修改：最大限制 300
   let hi = max <= 30 ? max : Math.min(300, max);
   rangeEl.disabled = lo === hi; numEl.disabled = lo === hi;
   rangeEl.min = lo; rangeEl.max = hi; numEl.min = lo; numEl.max = hi;
