@@ -37,7 +37,7 @@ main{flex:1;padding:18px;max-width:920px;width:100%;margin:0 auto}
 
 .bank-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(30,40,80,.06);transition:.2s;}
 .bank-card:hover{box-shadow:0 6px 22px rgba(30,40,80,.1)}
-.bank-name{font-size:16px;font-weight:600;margin-bottom:6px;word-break:break-all;display:flex;align-items:center;gap:8px;}
+.bank-name{font-size:16px;font-weight:600;margin-bottom:6px;word-break:break-all;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .bank-meta{font-size:13px;color:#8a92a6;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tag-ai{background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:6px;font-size:12px}
 .tag-cloud{background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px;font-size:12px}
@@ -215,6 +215,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .dot.done{background:#eef2ff;border:1px solid #a5b4fc}
 .dot.right{background:#dcfce7;border:1px solid #22c55e}
 .dot.wrong{background:#fee2e2;border:1px solid #ef4444}
+.dot.blank{background:#fff;border:1px solid #d8dcea}
 
 .exam-overview{margin-top:18px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(30,40,80,.06)}
 .exam-ov-head{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:8px}
@@ -242,6 +243,17 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .upload-modal-box{background:#fff;padding:30px;border-radius:16px;width:80%;max-width:300px;text-align:center;}
 .upload-progress-bar-wrap{height:8px;background:#eef0f6;border-radius:4px;overflow:hidden;margin-top:20px;}
 #global-upload-progress{height:100%;background:#4f6ef7;width:0;transition:width .2s;}
+
+/* 新增 */
+.edit-toolbar{position:sticky;top:57px;z-index:19;background:#f4f5f9;padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.edit-view-btn{border:1px solid #e6e8f0;background:#fff;color:#5a6478;padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;}
+.edit-view-btn.active{background:#eef2ff;border-color:#4f6ef7;color:#4f6ef7;font-weight:600;}
+.edit-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+.bank-cloud-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;}
+.cloud-status{font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;}
+.cloud-status.synced{background:#dcfce7;color:#15803d;}
+.cloud-status.dirty{background:#fef3c7;color:#b45309;}
+.cloud-status.local{background:#f0f2f8;color:#6b7280;}
 
 @media(max-width:520px){main{padding:14px}.bank-stats{gap:6px}.stat{padding:8px 4px}.stat b{font-size:15px}.q-stem{font-size:15.5px}.bank-actions .btn{font-size:12.5px;padding:6px 10px}.chapter-item{flex-wrap:wrap}.chapter-state{min-width:auto}}
 </style>
@@ -282,8 +294,10 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <button class="btn btn-primary" id="btn-save-edits" onclick="saveAllQuestionsEdit()">保存修改</button>
   </header>
   <main>
-    <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
-      <select id="edit-filter-chapter" class="num-input" style="flex:1; width:auto;" onchange="filterEditQuestions()">
+    <div class="edit-toolbar" id="edit-toolbar">
+      <button class="btn edit-view-btn active" onclick="setEditView('all')">全览</button>
+      <button class="btn edit-view-btn" onclick="setEditView('single')">单题查看</button>
+      <select id="edit-filter-chapter" class="num-input" style="flex:1; width:auto; min-width:140px;" onchange="filterEditQuestions()">
         <option value="all">全部章节</option>
       </select>
       <input type="number" id="edit-filter-num" class="num-input" placeholder="题号定位" style="width:100px;" onchange="filterEditQuestions()">
@@ -292,8 +306,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </main>
 </section>
 
-<!-- 云端管理页面 -->
-<section id="page-cloud" class="page">
+<!-- 云端管理页面（入口已隐藏，保留兼容） -->
+<section id="page-cloud" class="page" style="display:none">
   <header class="topbar">
     <button class="btn btn-ghost" onclick="goHome()">← 返回</button>
     <h1>云端管理</h1>
@@ -327,7 +341,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <textarea id="admin-notice-input" class="import-textarea" style="height:80px;font-family:inherit;margin-bottom:10px;" placeholder="输入要发布的公告（留空则清除）"></textarea>
       <button class="btn btn-primary" onclick="saveNotice()">保存公告</button>
     </div>
-    
+
     <div class="card">
       <h2>🔑 待发送验证码队列</h2>
       <table class="report-table" id="admin-verify-table">
@@ -509,13 +523,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <div class="modal-title">题目导航</div>
     <div class="modal-body">
       <p class="muted" id="sheet-hint"></p>
+      <div class="sheet-legend" id="sheet-legend"></div>
       <div class="sheet-grid" id="sheet-grid"></div>
-      <div class="sheet-legend">
-        <span><i class="dot cur"></i>当前</span>
-        <span><i class="dot done"></i>已答</span>
-        <span><i class="dot right"></i>正确</span>
-        <span><i class="dot wrong"></i>错误</span>
-      </div>
     </div>
     <div class="modal-footer"><button class="btn" onclick="closeSheet()">关闭</button></div>
   </div>
@@ -595,7 +604,48 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </div>
 </div>
 
-<!-- 全局上传进度条弹窗 -->
+<!-- 删除题库确认弹窗 -->
+<div class="modal-mask" id="delete-bank-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">删除题库</div>
+    <div class="modal-body" style="padding:20px 24px">
+      <p class="muted" style="margin-bottom:12px; color:#ef4444; font-size:13px;">⚠️ 确定删除题库「<span id="delete-bank-name"></span>」吗？本地练习记录会一起删除，无法恢复。</p>
+      <div class="cloud-list-item">
+        <label>
+          <input type="checkbox" id="delete-cloud-check" checked>
+          <span>同时从云端删除</span>
+        </label>
+      </div>
+      <p class="muted" id="delete-cloud-hint" style="font-size:12px;margin-top:6px;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeDeleteBankModal()">取消</button>
+      <button class="btn btn-no" onclick="confirmDeleteBank()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结束/退出时提示上传云端 -->
+<div class="modal-mask" id="cloud-upload-prompt-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">同步进度到云端</div>
+    <div class="modal-body" style="padding:20px 24px">
+      <p class="muted" style="margin-bottom:12px;font-size:13px;">题库「<span id="cloud-upload-prompt-bank"></span>」已上传至云端，是否将本次进度上传？</p>
+      <div class="cloud-list-item">
+        <label>
+          <input type="checkbox" id="cloud-upload-prompt-check" checked>
+          <span>上传本次进度到云端</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="cancelCloudUploadPrompt()">暂不上传</button>
+      <button class="btn btn-primary" onclick="confirmCloudUploadPrompt()">上传</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全局上传/删除进度条弹窗 -->
 <div class="upload-modal-mask" id="upload-modal">
   <div class="upload-modal-box">
     <div style="font-size:18px;font-weight:600;margin-bottom:10px;" id="upload-modal-title">正在上传至云端...</div>
@@ -685,11 +735,14 @@ const AI_PROMPT = `你是一名专业的题库整理助手。我会把课程题�
 let CURRENT_USER = { role: 'guest', name: '未登录', username: '' };
 let AUTH_MODE = 'login';
 let codeCountdownTimer = null;
-let editingBankId = null; 
-let currentEditFilter = { chapter: 'all', num: '' }; 
+let editingBankId = null;
+let currentEditFilter = { chapter: 'all', num: '' };
+let EDIT_STATE = { view: 'all', singleIndex: 0 };
+let DELETING_BANK_ID = null;
+let CLOUD_PROMPT_BANK_ID = null;
 
 let DB = { banks: [] };
-let localBanks = []; 
+let localBanks = [];
 
 async function initAuth() {
   try {
@@ -721,10 +774,11 @@ function updateUIByRole() {
 
   document.getElementById('role-badge').style.display = isGuest ? 'none' : 'inline-block';
   document.getElementById('role-badge').textContent = isGuest ? '' : (isAdmin ? '管理员' : CURRENT_USER.username);
-  
+
   document.getElementById('btn-auth').textContent = isGuest ? '登录 / 注册' : (isAdmin ? '管理员' : CURRENT_USER.username);
-  document.getElementById('btn-cloud-manage').style.display = isGuest ? 'none' : 'inline-block';
-  
+  const cloudBtn = document.getElementById('btn-cloud-manage');
+  if (cloudBtn) cloudBtn.style.display = 'none';
+
   document.getElementById('menu-change-pwd').style.display = isGuest ? 'none' : 'block';
   document.getElementById('menu-request-delete').style.display = isGuest ? 'none' : (isAdmin ? 'none' : 'block');
   document.getElementById('menu-admin').style.display = isAdmin ? 'block' : 'none';
@@ -735,6 +789,15 @@ function updateUIByRole() {
 function toggleAuthMenu() {
   const menu = document.getElementById('auth-menu');
   menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+}
+
+function handleAuthClick() {
+  if (CURRENT_USER.role === 'guest') {
+    document.getElementById('login-modal').classList.add('show');
+    switchAuthTab('login');
+  } else {
+    toggleAuthMenu();
+  }
 }
 
 document.addEventListener('click', (e) => {
@@ -764,7 +827,144 @@ function doLogout() {
   toast('已退出登录');
 }
 
-/* ================== 修复：修改密码逻辑 ================== */
+/* ================== 登录注册 / 验证码 ================== */
+function switchAuthTab(mode) {
+  AUTH_MODE = mode;
+  const isLogin = mode === 'login';
+
+  const tabLogin = document.getElementById('tab-login');
+  const tabRegister = document.getElementById('tab-register');
+  if (tabLogin) {
+    tabLogin.style.color = isLogin ? '#4f6ef7' : '#8a92a6';
+    tabLogin.style.borderBottom = isLogin ? '2px solid #4f6ef7' : 'none';
+  }
+  if (tabRegister) {
+    tabRegister.style.color = isLogin ? '#8a92a6' : '#4f6ef7';
+    tabRegister.style.borderBottom = isLogin ? 'none' : '2px solid #4f6ef7';
+  }
+
+  document.getElementById('login-username').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('verify-code-wrap').style.display = isLogin ? 'none' : 'flex';
+  document.getElementById('login-pass-confirm').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('register-pwd-hint').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('btn-submit-auth').textContent = isLogin ? '立即登录' : '立即注册';
+  document.getElementById('login-msg').textContent = '';
+
+  if (isLogin && codeCountdownTimer) {
+    clearInterval(codeCountdownTimer);
+    codeCountdownTimer = null;
+    const b = document.getElementById('btn-request-code');
+    if (b) { b.disabled = false; b.textContent = '获取验证码'; }
+  }
+}
+
+function closeLoginModal() {
+  document.getElementById('login-modal').classList.remove('show');
+  if (codeCountdownTimer) {
+    clearInterval(codeCountdownTimer);
+    codeCountdownTimer = null;
+  }
+  const b = document.getElementById('btn-request-code');
+  if (b) { b.disabled = false; b.textContent = '获取验证码'; }
+}
+
+function requestCode() {
+  const email = document.getElementById('login-user').value.trim();
+  const username = document.getElementById('login-username').value.trim();
+  const msg = document.getElementById('login-msg');
+  const btn = document.getElementById('btn-request-code');
+
+  if (!email) { msg.style.color = '#ef4444'; msg.textContent = '请填写邮箱'; return; }
+  if (!username) { msg.style.color = '#ef4444'; msg.textContent = '请填写用户名'; return; }
+
+  if (codeCountdownTimer) { clearInterval(codeCountdownTimer); codeCountdownTimer = null; }
+  btn.disabled = true;
+  let left = 360;
+  btn.textContent = left + 's';
+
+  fetch('/api/request-code', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, username })
+  }).then(async res => {
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '发送失败');
+    msg.style.color = '#16a34a';
+    msg.textContent = '验证码已发送至管理员，请等待管理员转发';
+    codeCountdownTimer = setInterval(() => {
+      left--;
+      btn.textContent = left + 's';
+      if (left <= 0) {
+        clearInterval(codeCountdownTimer);
+        codeCountdownTimer = null;
+        btn.disabled = false;
+        btn.textContent = '获取验证码';
+      }
+    }, 1000);
+  }).catch(e => {
+    msg.style.color = '#ef4444';
+    msg.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = '获取验证码';
+  });
+}
+
+async function submitAuth() {
+  const email = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const msg = document.getElementById('login-msg');
+  const btn = document.getElementById('btn-submit-auth');
+
+  if (!email || !password) {
+    msg.style.color = '#ef4444';
+    msg.textContent = '请填写邮箱和密码';
+    return;
+  }
+
+  let url = '/api/login';
+  let body = { email, password };
+
+  if (AUTH_MODE === 'register') {
+    const username = document.getElementById('login-username').value.trim();
+    const verifyCode = document.getElementById('login-verify-code').value.trim();
+    const confirm = document.getElementById('login-pass-confirm').value;
+    if (!username) { msg.style.color = '#ef4444'; msg.textContent = '请填写用户名'; return; }
+    if (!verifyCode) { msg.style.color = '#ef4444'; msg.textContent = '请填写验证码'; return; }
+    if (password !== confirm) { msg.style.color = '#ef4444'; msg.textContent = '两次密码不一致'; return; }
+    if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(password)) {
+      msg.style.color = '#ef4444';
+      msg.textContent = '密码至少6位，且包含字母和数字';
+      return;
+    }
+    url = '/api/register';
+    body = { email, password, verifyCode, username };
+  }
+
+  btn.disabled = true;
+  msg.style.color = '#4f6ef7';
+  msg.textContent = '正在提交...';
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '操作失败');
+
+    closeLoginModal();
+    await initAuth();
+    toast(AUTH_MODE === 'register' ? '注册成功，已自动登录' : '登录成功');
+  } catch (e) {
+    msg.style.color = '#ef4444';
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ================== 修改密码 ================== */
 function openPwdModal() {
   document.getElementById('auth-menu').style.display = 'none';
   document.getElementById('pwd-modal').classList.add('show');
@@ -774,8 +974,8 @@ function openPwdModal() {
   document.getElementById('pwd-msg').textContent = '';
 }
 
-function closePwdModal() { 
-  document.getElementById('pwd-modal').classList.remove('show'); 
+function closePwdModal() {
+  document.getElementById('pwd-modal').classList.remove('show');
 }
 
 async function submitNewPassword() {
@@ -790,7 +990,7 @@ async function submitNewPassword() {
   if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/.test(newPass)) { msg.textContent = '新密码至少6位，且包含字母和数字'; return; }
 
   btn.disabled = true; msg.style.color = '#4f6ef7'; msg.textContent = '正在提交...';
-  
+
   try {
     const res = await fetch('/api/update-password', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
@@ -802,10 +1002,115 @@ async function submitNewPassword() {
     } else {
       msg.style.color = '#ef4444'; msg.textContent = data.error || '修改失败';
     }
-  } catch (e) { 
-    msg.style.color = '#ef4444'; msg.textContent = '网络错误'; 
-  } finally { 
-    btn.disabled = false; 
+  } catch (e) {
+    msg.style.color = '#ef4444'; msg.textContent = '网络错误';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ================== 注销申请 ================== */
+function openDeleteModal() {
+  document.getElementById('auth-menu').style.display = 'none';
+  document.getElementById('delete-modal').classList.add('show');
+  document.getElementById('del-pass').value = '';
+  document.getElementById('del-msg').textContent = '';
+}
+
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('show');
+}
+
+async function submitDeleteRequest() {
+  const password = document.getElementById('del-pass').value.trim();
+  const msg = document.getElementById('del-msg');
+  const btn = document.getElementById('btn-submit-del');
+  if (!password) { msg.textContent = '请输入当前密码'; return; }
+  btn.disabled = true;
+  msg.style.color = '#4f6ef7';
+  msg.textContent = '正在提交...';
+  try {
+    const res = await fetch('/api/request-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '提交失败');
+    toast('注销申请已提交，请等待管理员审核');
+    closeDeleteModal();
+  } catch (e) {
+    msg.style.color = '#ef4444';
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ================== 管理员操作 ================== */
+async function saveNotice() {
+  const text = document.getElementById('admin-notice-input').value.trim();
+  try {
+    const res = await fetch('/api/notice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '保存失败');
+    const banner = document.getElementById('notice-banner');
+    if (text) {
+      banner.textContent = '📢 ' + text;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+    toast('公告已保存');
+  } catch (e) {
+    toast(e.message || '保存失败');
+  }
+}
+
+async function adminDeleteUser(email, action) {
+  if (!confirm('确定执行该操作吗？')) return;
+  try {
+    const res = await fetch('/api/delete-user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targetEmail: email, action })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '操作失败');
+    toast('操作成功');
+    openAdminPanel();
+  } catch (e) {
+    toast(e.message || '操作失败');
+  }
+}
+
+async function adminDeleteVerify(email) {
+  if (!confirm('确定作废该验证码吗？')) return;
+  try {
+    const res = await fetch('/api/delete-verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '操作失败');
+    toast('验证码已作废');
+    openAdminPanel();
+  } catch (e) {
+    toast(e.message || '操作失败');
+  }
+}
+
+function copyVerifyTemplate(name, code) {
+  const text = `您好 ${name}，您的注册验证码是：${code}，请在 1 小时内完成注册。请勿泄露给他人。`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('验证码模板已复制')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
   }
 }
 
@@ -815,13 +1120,16 @@ function openEditQuestionsPage(bankId) {
   const bank = DB.banks.find(x => x.id === bankId);
   if (!bank) return;
 
+  EDIT_STATE.view = 'all';
+  EDIT_STATE.singleIndex = 0;
+
   document.getElementById('edit-page-title').textContent = `编辑题目 - ${bank.name}`;
-  
+
   const chapterSelect = document.getElementById('edit-filter-chapter');
   const chapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
-  chapterSelect.innerHTML = '<option value="all">全部章节</option>' + 
+  chapterSelect.innerHTML = '<option value="all">全部章节</option>' +
     chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('');
-  
+
   document.getElementById('edit-filter-num').value = '';
   currentEditFilter = { chapter: 'all', num: '' };
 
@@ -832,16 +1140,39 @@ function openEditQuestionsPage(bankId) {
 function filterEditQuestions() {
   currentEditFilter.chapter = document.getElementById('edit-filter-chapter').value;
   currentEditFilter.num = document.getElementById('edit-filter-num').value.trim();
+  EDIT_STATE.singleIndex = 0;
   renderEditQuestionsList();
+}
+
+function setEditView(mode) {
+  EDIT_STATE.view = mode === 'single' ? 'single' : 'all';
+  EDIT_STATE.singleIndex = 0;
+  renderEditQuestionsList();
+}
+
+function editSingleMove(delta) {
+  EDIT_STATE.singleIndex += delta;
+  renderEditQuestionsList();
+}
+
+function updateEditViewButtons() {
+  document.querySelectorAll('.edit-view-btn').forEach(btn => {
+    const isAll = btn.textContent.includes('全览');
+    const isSingle = btn.textContent.includes('单题');
+    btn.classList.toggle('active',
+      (EDIT_STATE.view === 'all' && isAll) ||
+      (EDIT_STATE.view === 'single' && isSingle)
+    );
+  });
 }
 
 function renderEditQuestionsList() {
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
   const container = document.getElementById('edit-q-container');
-  
+
   let displayQuestions = bank.questions.map((q, idx) => ({ q, originalIndex: idx }));
-  
+
   if (currentEditFilter.chapter !== 'all') {
     displayQuestions = displayQuestions.filter(item => (item.q.chapter || '未分类') === currentEditFilter.chapter);
   }
@@ -852,10 +1183,11 @@ function renderEditQuestionsList() {
 
   if (displayQuestions.length === 0) {
     container.innerHTML = '<p class="muted" style="text-align:center; padding:20px;">没有找到符合条件的题目</p>';
+    updateEditViewButtons();
     return;
   }
 
-  container.innerHTML = displayQuestions.map(item => {
+  const renderCard = (item) => {
     const q = item.q;
     const idx = item.originalIndex;
 
@@ -875,22 +1207,38 @@ function renderEditQuestionsList() {
       <div class="edit-q-header">
         <span>第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}</span>
       </div>
-      
+
       <label class="edit-label">题干</label>
       <textarea class="edit-input edit-stem" style="height:60px;">${esc(q.stem)}</textarea>
-      
+
       <label class="edit-label">选项 (如无选项可忽略)</label>
       <div class="edit-options">
         ${optionsHtml}
       </div>
-      
+
       <label class="edit-label">正确答案 (多选逗号分隔，如 A,B)</label>
       <input type="text" class="edit-input edit-answer" value="${esc((q.answer||[]).join(','))}">
-      
+
       <label class="edit-label">解析</label>
       <textarea class="edit-input edit-exp" style="height:60px;">${esc(q.explanation || '')}</textarea>
     </div>`;
-  }).join('');
+  };
+
+  let html = '';
+  if (EDIT_STATE.view === 'single') {
+    EDIT_STATE.singleIndex = Math.max(0, Math.min(EDIT_STATE.singleIndex, displayQuestions.length - 1));
+    const item = displayQuestions[EDIT_STATE.singleIndex];
+    html = renderCard(item) + `<div class="edit-nav">
+      <button class="btn" onclick="editSingleMove(-1)" ${EDIT_STATE.singleIndex <= 0 ? 'disabled' : ''}>← 上一题</button>
+      <span class="muted">第 ${EDIT_STATE.singleIndex + 1} / ${displayQuestions.length} 题（当前筛选）</span>
+      <button class="btn" onclick="editSingleMove(1)" ${EDIT_STATE.singleIndex >= displayQuestions.length - 1 ? 'disabled' : ''}>下一题 →</button>
+    </div>`;
+  } else {
+    html = displayQuestions.map(item => renderCard(item)).join('');
+  }
+
+  container.innerHTML = html;
+  updateEditViewButtons();
 }
 
 async function saveAllQuestionsEdit() {
@@ -899,12 +1247,22 @@ async function saveAllQuestionsEdit() {
   if (!bank) return;
 
   const cards = document.querySelectorAll('.edit-q-card');
+  let changedAny = false;
+
   cards.forEach(card => {
     const idx = parseInt(card.dataset.index);
     const q = bank.questions[idx];
-    
+    if (!q) return;
+
+    const before = JSON.stringify({
+      stem: q.stem,
+      options: q.options,
+      answer: q.answer,
+      explanation: q.explanation
+    });
+
     q.stem = card.querySelector('.edit-stem').value.trim();
-    
+
     const optInputs = card.querySelectorAll('.edit-opt');
     if (optInputs.length > 0) {
       q.options = Array.from(optInputs).map(inp => ({
@@ -919,19 +1277,64 @@ async function saveAllQuestionsEdit() {
     q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
 
     q.explanation = card.querySelector('.edit-exp').value.trim();
+
+    const after = JSON.stringify({
+      stem: q.stem,
+      options: q.options,
+      answer: q.answer,
+      explanation: q.explanation
+    });
+
+    if (before !== after) {
+      changedAny = true;
+      if (q.source === 'ai') q.source = 'original';
+    }
   });
 
+  if (changedAny) markBankDirty(editingBankId);
   saveLocalData();
-  
+
   if (bank.isCloud && CURRENT_USER.role !== 'guest') {
-    await syncSelectedToCloud([bank.id]);
+    const ok = await syncSelectedToCloud([bank.id], { stay: true, title: '正在上传修改...' });
+    if (ok) toast('修改已保存并同步到云端');
+    else toast('修改已保存到本地，但云端同步失败');
   } else {
-    toast('修改已保存！如需备份请前往云端管理手动同步。');
-    goHome();
+    toast('修改已保存！如需备份请点击题库右上角上传。');
   }
+
+  renderEditQuestionsList();
 }
 
-/* ================== 云端管理逻辑 ================== */
+/* ================== 云端管理 / 上传更新 ================== */
+function showGlobalProgress(title) {
+  const modal = document.getElementById('upload-modal');
+  const titleEl = document.getElementById('upload-modal-title');
+  const bar = document.getElementById('global-upload-progress');
+  if (titleEl) titleEl.textContent = title || '正在处理...';
+  if (bar) bar.style.width = '0%';
+  if (modal) modal.classList.add('show');
+}
+
+function setGlobalProgress(p) {
+  const bar = document.getElementById('global-upload-progress');
+  if (bar) bar.style.width = Math.max(0, Math.min(100, p)) + '%';
+}
+
+function hideGlobalProgress() {
+  const modal = document.getElementById('upload-modal');
+  if (modal) modal.classList.remove('show');
+}
+
+function markBankDirty(bankId) {
+  const b = DB.banks.find(x => x.id === bankId) || localBanks.find(x => x.id === bankId);
+  if (b && b.isCloud) b.cloudDirty = true;
+}
+
+function syncBankToCloud(bankId) {
+  if (!requireAuth('云端上传')) return;
+  syncSelectedToCloud([bankId], { stay: true, title: '正在上传至云端...' });
+}
+
 function openCloudManager() {
   if (CURRENT_USER.role === 'guest') return;
   showPage('page-cloud');
@@ -940,6 +1343,7 @@ function openCloudManager() {
 
 function renderCloudList() {
   const box = document.getElementById('cloud-bank-list');
+  if (!box) return;
   if (localBanks.length === 0) {
     box.innerHTML = '<p class="muted" style="text-align:center;padding:20px;">暂无本地题库</p>';
     return;
@@ -963,108 +1367,143 @@ async function pullProgressFromCloud(bankId) {
     if (data.ok) {
       const cloudBank = data.banks.find(b => b.id === bankId);
       const localBank = localBanks.find(b => b.id === bankId);
-      if (cloudBank && localBank) {
+      if (!cloudBank) { toast('云端未找到该题库'); return; }
+      if (!cloudBank.progress || Object.keys(cloudBank.progress).length === 0) {
+        toast('云端暂无进度可拉取');
+        return;
+      }
+      if (localBank) {
         localBank.progress = cloudBank.progress || {};
+        localBank.cloudDirty = false;
         saveLocalData();
         toast('进度已成功拉取并覆盖');
-        renderCloudList();
         renderBankList();
+        if (document.getElementById('page-edit-questions').classList.contains('active')) renderEditQuestionsList();
       }
+    } else {
+      toast('拉取失败');
     }
   } catch(e) { toast('网络错误'); }
 }
 
-async function syncSelectedToCloud(explicitIds) {
+async function syncSelectedToCloud(explicitIds, options) {
+  options = options || {};
   let selectedIds = explicitIds;
+
   if (!selectedIds) {
     const checks = document.querySelectorAll('.cloud-check:checked');
-    if (checks.length === 0) { toast('请至少勾选一个题库'); return; }
+    if (checks.length === 0) { toast('请至少勾选一个题库'); return false; }
     selectedIds = Array.from(checks).map(c => c.value);
   }
 
-  if (!explicitIds && !confirm('上传会将当前做题进度一并同步。确定上传吗？')) return;
+  if (!explicitIds && !options.skipConfirm && !confirm('上传会将当前做题进度一并同步。确定上传吗？')) return false;
+  if (!CURRENT_USER || CURRENT_USER.role === 'guest') { toast('请先登录'); return false; }
 
-  const uploadModal = document.getElementById('upload-modal');
-  const progressBar = document.getElementById('global-upload-progress');
-  uploadModal.classList.add('show');
-  progressBar.style.width = '10%';
+  showGlobalProgress(options.title || '正在上传至云端...');
+  setGlobalProgress(10);
 
   try {
     const res = await fetch('/api/banks');
     const data = await res.json();
     let cloudBanks = data.banks || [];
-    
+
     let p = 10;
     const timer = setInterval(() => {
       p += Math.random() * 15;
       if (p > 90) p = 90;
-      progressBar.style.width = p + '%';
+      setGlobalProgress(p);
     }, 200);
 
+    const updates = [];
     selectedIds.forEach(id => {
       const localB = localBanks.find(b => b.id === id);
       if (localB) {
-        localB.isCloud = true;
+        const syncedAt = Date.now();
+        const cloudCopy = {
+          ...localB,
+          isCloud: true,
+          cloudDirty: false,
+          cloudSyncedAt: syncedAt,
+          progress: localB.progress
+        };
         const idx = cloudBanks.findIndex(b => b.id === id);
         if (idx >= 0) {
-          cloudBanks[idx] = { ...localB, progress: localB.progress };
+          cloudBanks[idx] = cloudCopy;
         } else {
-          cloudBanks.push(localB);
+          cloudBanks.push(cloudCopy);
         }
+        updates.push({ bank: localB, syncedAt });
       }
     });
 
     const saveRes = await fetch('/api/banks', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cloudBanks)
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cloudBanks)
     });
 
     clearInterval(timer);
-    progressBar.style.width = '100%';
+    setGlobalProgress(100);
 
     if (saveRes.ok) {
-      setTimeout(() => {
-        uploadModal.classList.remove('show');
-        saveLocalData();
-        toast('同步成功！');
-        loadDB().then(() => goHome());
-      }, 500);
+      updates.forEach(u => {
+        u.bank.isCloud = true;
+        u.bank.cloudDirty = false;
+        u.bank.cloudSyncedAt = u.syncedAt;
+      });
+      saveLocalData();
+      await new Promise(r => setTimeout(r, 500));
+      hideGlobalProgress();
+      toast('同步成功！');
+      if (!options.stay) {
+        await loadDB();
+        goHome();
+      } else {
+        renderBankList();
+        if (document.getElementById('page-edit-questions').classList.contains('active')) {
+          renderEditQuestionsList();
+        }
+      }
+      return true;
     } else {
-      uploadModal.classList.remove('show');
+      hideGlobalProgress();
       toast('云端保存失败');
+      return false;
     }
   } catch(e) {
-    uploadModal.classList.remove('show');
+    hideGlobalProgress();
     toast('网络错误');
+    return false;
   }
 }
 
-/* ================== 修复：数据库加载与合并（云端优先） ================== */
+/* ================== 数据库加载与合并 ================== */
 async function loadDB() {
-  // 1. 读取本地
   localBanks = [];
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) { localBanks = JSON.parse(raw).banks || []; }
   } catch(e) {}
 
-  // 2. 读取云端并合并
   if (CURRENT_USER.role !== 'guest') {
     try {
       const res = await fetch('/api/banks');
       if (res.ok) {
         const data = await res.json();
         const cloudBanks = data.banks || [];
-        
+
         cloudBanks.forEach(cb => {
           cb.isCloud = true;
           const idx = localBanks.findIndex(lb => lb.id === cb.id);
           if (idx === -1) {
-            // 云端有，本地没有，直接加入
             localBanks.push(cb);
           } else {
-            // 云端有，本地也有。核心修复：用云端的数据完全覆盖本地（防止修改后换设备不同步）
-            // 但保留本地做题记录（如果云端没有记录的话）
-            cb.progress = cb.progress || localBanks[idx].progress || {};
+            const localP = localBanks[idx].progress || {};
+            const cloudP = cb.progress || {};
+            cb.progress = (cloudP && Object.keys(cloudP).length) ? cloudP : localP;
+            if (cb.cloudDirty === undefined) {
+              cb.cloudDirty = localBanks[idx].cloudDirty || false;
+            }
             localBanks[idx] = cb;
           }
         });
@@ -1077,9 +1516,9 @@ async function loadDB() {
 }
 
 function saveLocalData() {
-  try { 
-    localStorage.setItem(STORE_KEY, JSON.stringify(DB)); 
-  } catch(e){ alert('本地存储空间不足，请清理'); }
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+  } catch(e) { alert('本地存储空间不足，请清理'); }
 }
 
 let renamingBankId = null;
@@ -1101,15 +1540,17 @@ async function saveBankName() {
   const b = DB.banks.find(x => x.id === renamingBankId);
   if (b) {
     b.name = val;
+    markBankDirty(b.id);
     saveLocalData();
     renderBankList();
     closeEditBankModal();
-    
-    // 修复：如果是云端题库，改名后自动同步
+
     if (b.isCloud && CURRENT_USER.role !== 'guest') {
-      await syncSelectedToCloud([b.id]);
+      const ok = await syncSelectedToCloud([b.id], { stay: true, title: '正在更新题库名称...' });
+      if (ok) toast('名称已修改并同步到云端');
+      else toast('名称已修改，但云端同步失败');
     } else {
-      toast('名称已修改，请手动同步至云端');
+      toast('名称已修改，可点击题库右上角上传到云端');
     }
   }
 }
@@ -1119,6 +1560,7 @@ function resetBankProgress(bankId) {
   const b = DB.banks.find(x => x.id === bankId);
   if (b) {
     b.progress = {};
+    markBankDirty(b.id);
     saveLocalData();
     renderBankList();
     toast('进度已重置');
@@ -1159,11 +1601,22 @@ function renderBankList() {
     const isGuest = CURRENT_USER.role === 'guest';
     const isDemo = bank.name.includes('示例') || bank.name.includes('计算机网络');
 
+    let cloudActions = '';
+    if (!isGuest) {
+      const statusText = bank.isCloud ? (bank.cloudDirty ? '待更新' : '已同步') : '未上传';
+      const statusClass = bank.isCloud ? (bank.cloudDirty ? 'dirty' : 'synced') : 'local';
+      cloudActions = `
+        <span class="cloud-status ${statusClass}">☁️ ${statusText}</span>
+        <button class="btn" style="padding:4px 8px;font-size:12px;" onclick="syncBankToCloud('${bid}')">${bank.isCloud ? '更新' : '上传'}</button>
+        ${bank.isCloud ? `<button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;" onclick="pullProgressFromCloud('${bid}')">拉取</button>` : ''}
+      `;
+    }
+
     return `<div class="bank-card">
       <div class="bank-name">
-        ${esc(bank.name)}
+        <span>${esc(bank.name)}</span>
         <button class="btn btn-ghost" onclick="openEditBankModal('${bid}')" style="padding:2px 6px; font-size:12px;">✏️</button>
-        ${bank.isCloud ? `<span class="tag-cloud">云端</span>` : ''}
+        <div class="bank-cloud-actions">${cloudActions}</div>
       </div>
       <div class="bank-meta">
         ${bank.subject ? `<span>${esc(bank.subject)}</span>` : ''}
@@ -1193,38 +1646,94 @@ function renderBankList() {
         <button class="btn" onclick="exportWrongQuestions('${bid}')" ${wrong ? '' : 'disabled'}>导出错题</button>
         <button class="btn btn-black" onclick="openEditQuestionsPage('${bid}')">编辑题目</button>
         <button class="btn btn-ghost danger" onclick="resetBankProgress('${bid}')">重置进度</button>
-        <button class="btn btn-ghost danger" onclick="deleteBank('${bid}')">删除</button>
+        <button class="btn btn-ghost danger" onclick="openDeleteBankModal('${bid}')">删除</button>
       </div>
       ${isGuest && !isDemo ? `<p style="font-size:12px;color:#8a92a6;margin-top:12px;text-align:right">未登录仅开放顺序练习</p>` : ''}
     </div>`;
   }).join('');
 }
 
+/* ================== 删除题库 ================== */
+function openDeleteBankModal(bankId) {
+  const bank = DB.banks.find(x => x.id === bankId);
+  if (!bank) return;
+  DELETING_BANK_ID = bankId;
+  document.getElementById('delete-bank-name').textContent = bank.name;
+  const check = document.getElementById('delete-cloud-check');
+  const hint = document.getElementById('delete-cloud-hint');
+  check.checked = true;
+
+  const canCloud = bank.isCloud && CURRENT_USER.role !== 'guest';
+  check.disabled = !canCloud;
+
+  if (canCloud) {
+    hint.textContent = '默认勾选，将同时从云端删除该题库。';
+  } else if (CURRENT_USER.role === 'guest') {
+    hint.textContent = '当前未登录，无法从云端删除。';
+  } else {
+    hint.textContent = '该题库尚未上传到云端。';
+  }
+
+  document.getElementById('delete-bank-modal').classList.add('show');
+}
+
+function closeDeleteBankModal() {
+  document.getElementById('delete-bank-modal').classList.remove('show');
+  DELETING_BANK_ID = null;
+}
+
+function confirmDeleteBank() {
+  if (DELETING_BANK_ID) {
+    deleteBank(DELETING_BANK_ID);
+  }
+}
+
 async function deleteBank(id) {
-  const b = DB.banks.find(x => x.id === id);
-  if (!b) return;
-  if (!confirm('确定删除题库「' + b.name + '」吗？\n练习记录会一起删除，无法恢复。')) return;
-  
+  const bank = DB.banks.find(x => x.id === id);
+  if (!bank) return;
+
+  const check = document.getElementById('delete-cloud-check');
+  const doCloud = !!(check && check.checked && bank.isCloud && CURRENT_USER.role !== 'guest');
+
+  if (doCloud) {
+    showGlobalProgress('正在从云端删除...');
+    setGlobalProgress(10);
+    try {
+      let p = 10;
+      const timer = setInterval(() => {
+        p += Math.random() * 15;
+        if (p > 90) p = 90;
+        setGlobalProgress(p);
+      }, 200);
+
+      const res = await fetch('/api/banks?id=' + encodeURIComponent(id), {
+        method: 'DELETE'
+      });
+
+      clearInterval(timer);
+      setGlobalProgress(100);
+
+      if (!res.ok) {
+        hideGlobalProgress();
+        toast('云端删除失败，未删除本地题库');
+        return;
+      }
+
+      await new Promise(r => setTimeout(r, 400));
+    } catch (e) {
+      hideGlobalProgress();
+      toast('网络错误，未删除本地题库');
+      return;
+    }
+    hideGlobalProgress();
+  }
+
   DB.banks = DB.banks.filter(x => x.id !== id);
   localBanks = localBanks.filter(x => x.id !== id);
   saveLocalData();
-
-  if (b.isCloud && CURRENT_USER.role !== 'guest') {
-    try {
-      const res = await fetch('/api/banks');
-      const data = await res.json();
-      if (data.ok) {
-        let cloudBanks = data.banks || [];
-        cloudBanks = cloudBanks.filter(x => x.id !== id);
-        await fetch('/api/banks', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cloudBanks)
-        });
-      }
-    } catch(e) { console.warn('云端删除失败', e); }
-  }
-
-  renderBankList(); 
-  toast('已删除');
+  closeDeleteBankModal();
+  renderBankList();
+  toast(doCloud ? '已从本地和云端删除' : '已从本地删除');
 }
 
 /* ================== 管理员后台 ================== */
@@ -1234,11 +1743,11 @@ async function openAdminPanel() {
   const tbodyUser = document.getElementById('admin-user-tbody');
   const tbodyVerify = document.getElementById('admin-verify-tbody');
   const tbodyDelete = document.getElementById('admin-delete-tbody');
-  
+
   tbodyUser.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
   tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
   tbodyDelete.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
-  
+
   fetch('/api/notice').then(r=>r.json()).then(d=>{ if(d.ok) document.getElementById('admin-notice-input').value = d.text || ''; });
 
   try {
@@ -1260,7 +1769,7 @@ async function openAdminPanel() {
         tbodyVerify.innerHTML = data.verifyQueue.map(q => {
           const t = new Date(q.time);
           const timeStr = `${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-          const displayName = q.username || '同学'; 
+          const displayName = q.username || '同学';
           return `<tr>
             <td>${esc(q.email)}</td>
             <td style="font-weight:700; color:#4f6ef7; font-size:16px;">${q.code}</td>
@@ -1320,7 +1829,7 @@ function shuffle(a){for(let i = a.length - 1; i > 0; i--){const j = Math.floor(M
 function startOfToday(){const d = new Date();d.setHours(0,0,0,0);return d.getTime();}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id===id));window.scrollTo(0,0);}
 function goHome(){ if(S.timerId){ clearInterval(S.timerId); S.timerId = null; } renderBankList(); showPage('page-home'); }
-function goImport(){ 
+function goImport(){
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
   showPage('page-import'); document.getElementById('ai-prompt').textContent = AI_PROMPT;
 }
@@ -1403,7 +1912,17 @@ function normalizeQuestion(q, idx){
     if(filtered.length) answer = filtered;
     if(type === 'single' && answer.length > 1) answer = [answer[0]];
   }
-  return { id: String(q.id || ('q' + (idx + 1))), type, stem, options, answer, explanation: String(q.explanation || q.analysis || q.analyse || q.解析 || q.comment || '').trim(), source: (String(q.source || '').toLowerCase() === 'ai') ? 'ai' : 'original', chapter: String(q.chapter || q.section || q.unit || '').trim(), difficulty: Number(q.difficulty) || 0 };
+  return {
+    id: String(q.id || ('q' + (idx + 1))),
+    type,
+    stem,
+    options,
+    answer,
+    explanation: String(q.explanation || q.analysis || q.analyse || q.解析 || q.comment || '').trim(),
+    source: (String(q.source || '').toLowerCase() === 'ai') ? 'ai' : 'original',
+    chapter: String(q.chapter || q.section || q.unit || '').trim(),
+    difficulty: Number(q.difficulty) || 0
+  };
 }
 function normalizeBank(raw, index){
   if(!raw || typeof raw !== 'object') throw new Error('第 ' + (index+1) + ' 项不是有效的题库对象');
@@ -1422,8 +1941,19 @@ function normalizeBank(raw, index){
 function getProg(bank, qid){
   if(!bank.progress) bank.progress = {};
   const p = bank.progress[qid];
-  if(!p){ bank.progress[qid] = { right:0, wrong:0, last:null, fav:false, ease:2.5, interval:0, nextReview:null, mastered:false, errorType:null }; return bank.progress[qid]; }
-  if(p.ease === undefined) p.ease = 2.5; if(p.interval === undefined) p.interval = 0; if(p.nextReview === undefined) p.nextReview = null; if(p.mastered === undefined) p.mastered = false; if(p.errorType === undefined) p.errorType = null;
+  if(!p){
+    bank.progress[qid] = {
+      right:0, wrong:0, last:null, fav:false, ease:2.5, interval:0,
+      nextReview:null, mastered:false, errorType:null, recallViewed:false
+    };
+    return bank.progress[qid];
+  }
+  if(p.ease === undefined) p.ease = 2.5;
+  if(p.interval === undefined) p.interval = 0;
+  if(p.nextReview === undefined) p.nextReview = null;
+  if(p.mastered === undefined) p.mastered = false;
+  if(p.errorType === undefined) p.errorType = null;
+  if(p.recallViewed === undefined) p.recallViewed = false;
   return p;
 }
 function peekProg(bank, qid){ return (bank.progress && bank.progress[qid]) || null; }
@@ -1476,39 +2006,38 @@ async function handleImport(){
   const progBar = document.getElementById('import-progress-bar');
 
   if(CURRENT_USER.role === 'guest' && DB.banks.length >= 1){ requireAuth('导入更多题库'); return; }
-  
+
   let text = document.getElementById('import-text').value.trim();
   if(!text){ setMsg(msgEl, '请先粘贴 JSON 内容或选择文件', 'err'); return; }
-  
-  // 自动剥离 AI 可能生成的 Markdown 代码块标记
+
   text = text.replace(/^```json\s*/i, '').replace(/\s*```$/, '');
-  
+
   let raw;
   try{ raw = JSON.parse(text); } catch(e){ setMsg(msgEl, 'JSON 解析失败：' + e.message, 'err'); return; }
-  
+
   let list;
   if(Array.isArray(raw)) list = raw;
   else if(Array.isArray(raw.banks)) list = raw.banks;
   else if(raw.questions || raw.items || raw.data || raw.list) list = [raw];
   else { setMsg(msgEl, '格式不正确：需要一个包含 questions 数组的题库对象', 'err'); return; }
-  
+
   const banks = [], errors = [];
   list.forEach((r, i) => { try{ banks.push(normalizeBank(r, i)); } catch(e){ errors.push(e.message); } });
   if(banks.length === 0){ setMsg(msgEl, '导入失败：' + errors.join('；'), 'err'); return; }
-  
+
   if(CURRENT_USER.role === 'guest' && banks.length > 1){ banks.length = 1; toast('游客仅可导入一套题库'); }
-  
+
   progWrap.classList.add('show');
   progBar.style.width = '50%';
 
   setTimeout(() => {
-    DB.banks.push(...banks); 
+    DB.banks.push(...banks);
     saveLocalData();
     progBar.style.width = '100%';
-    setTimeout(()=>{ 
-      progWrap.classList.remove('show'); 
-      goHome(); 
-      toast('导入成功，可前往云端管理手动同步');
+    setTimeout(()=>{
+      progWrap.classList.remove('show');
+      goHome();
+      toast('导入成功，可点击题库右上角上传到云端');
     }, 500);
   }, 400);
 }
@@ -1532,7 +2061,9 @@ function checkAnswer(q, userAns){
   return null;
 }
 function answerDisplay(q){
-  if(q.type === 'single' || q.type === 'multiple' || q.type === 'judge'){ return q.answer.map(k => { const o = q.options.find(x=>x.key === k); return o ? (k + '. ' + o.text) : k; }).join('    '); }
+  if(q.type === 'single' || q.type === 'multiple' || q.type === 'judge'){
+    return q.answer.map(k => { const o = q.options.find(x=>x.key === k); return o ? (k + '. ' + o.text) : k; }).join('    ');
+  }
   return q.answer.join('\n');
 }
 
@@ -1589,7 +2120,7 @@ function updateExamRange(){
   const max = pool.length; SCOPE.maxExam = max;
   const rangeEl = document.getElementById('scope-exam-range'); const numEl = document.getElementById('scope-exam-num'); const hintEl = document.getElementById('scope-exam-hint');
   if(max <= 0){ rangeEl.disabled = true; numEl.disabled = true; SCOPE.examCount = 0; hintEl.textContent = '无可判分题'; return; }
-  let lo = max <= 30 ? max : 30; 
+  let lo = max <= 30 ? max : 30;
   let hi = max <= 30 ? max : Math.min(300, max);
   rangeEl.disabled = lo === hi; numEl.disabled = lo === hi;
   rangeEl.min = lo; rangeEl.max = hi; numEl.min = lo; numEl.max = hi;
@@ -1617,19 +2148,53 @@ function openSheet(){
   renderSheet(); document.getElementById('sheet-modal').classList.add('show');
 }
 function closeSheet(){ document.getElementById('sheet-modal').classList.remove('show'); }
+
 function renderSheet(){
-  let bank, list, pos, getState, hint;
-  if(SHEET.type === 'recall'){ bank=R.bank; list=R.list; pos=R.pos; getState=(i)=>{const q=bank.questions[list[i]], p=peekProg(bank,q.id); return {done:false,right:false,wrong:false,fav:!!(p&&p.fav)};}; hint='背题模式 · 共 '+list.length+' 题'; }
-  else if(SHEET.type === 'exam'){ bank=E.bank; list=E.list; pos=E.pos; getState=(i)=>{const a=E.answers[bank.questions[list[i]].id]||[]; return {done:!!(a.length&&a[0]),right:false,wrong:false,fav:false};}; hint='模拟考 · 共 '+list.length+' 题'; }
-  else{ bank=S.bank; list=S.list; pos=S.pos; getState=(i)=>{const p=peekProg(bank,bank.questions[list[i]].id); return {done:!!(p&&p.last),right:!!(p&&p.last==='right'),wrong:!!(p&&p.last==='wrong'),fav:!!(p&&p.fav)};}; hint='练习模式 · 共 '+list.length+' 题'; }
+  let bank, list, pos, getState, hint, legend;
+
+  if(SHEET.type === 'recall'){
+    bank = R.bank; list = R.list; pos = R.pos;
+    getState = (i) => {
+      const q = bank.questions[list[i]];
+      const p = peekProg(bank, q.id);
+      return { done: !!(p && p.recallViewed), right: false, wrong: false, fav: !!(p && p.fav) };
+    };
+    hint = '背题模式 · 共 ' + list.length + ' 题';
+    legend = `<span><i class="dot cur"></i>当前</span><span><i class="dot done"></i>已看</span>`;
+  } else if(SHEET.type === 'exam'){
+    bank = E.bank; list = E.list; pos = E.pos;
+    getState = (i) => {
+      const a = E.answers[bank.questions[list[i]].id] || [];
+      return { done: !!(a.length && String(a[0] || '').trim()), right: false, wrong: false, fav: false };
+    };
+    hint = '模拟考 · 共 ' + list.length + ' 题';
+    legend = `<span><i class="dot cur"></i>当前</span><span><i class="dot done"></i>已答</span><span><i class="dot blank"></i>未答</span>`;
+  } else {
+    bank = S.bank; list = S.list; pos = S.pos;
+    getState = (i) => {
+      const p = peekProg(bank, bank.questions[list[i]].id);
+      return { done: !!(p && p.last), right: !!(p && p.last === 'right'), wrong: !!(p && p.last === 'wrong'), fav: !!(p && p.fav) };
+    };
+    hint = '练习模式 · 共 ' + list.length + ' 题';
+    legend = `<span><i class="dot cur"></i>当前</span><span><i class="dot done"></i>已答</span><span><i class="dot right"></i>正确</span><span><i class="dot wrong"></i>错误</span>`;
+  }
+
   document.getElementById('sheet-hint').textContent = hint;
+  const legendEl = document.getElementById('sheet-legend');
+  if (legendEl) legendEl.innerHTML = legend;
+
   document.getElementById('sheet-grid').innerHTML = list.map((_, i) => {
-    const st = getState(i); const cs = ['sheet-cell'];
-    if(i === pos) cs.push('cur'); else if(st.right) cs.push('right'); else if(st.wrong) cs.push('wrong'); else if(st.done) cs.push('done');
+    const st = getState(i);
+    const cs = ['sheet-cell'];
+    if(i === pos) cs.push('cur');
+    else if(st.right) cs.push('right');
+    else if(st.wrong) cs.push('wrong');
+    else if(st.done) cs.push('done');
     if(st.fav) cs.push('fav');
     return `<button class="${cs.join(' ')}" onclick="jumpSheet(${i})">${i + 1}</button>`;
   }).join('');
 }
+
 function jumpSheet(i){
   if(SHEET.type === 'recall'){ R.pos = Math.max(0, Math.min(R.list.length-1, i)); closeSheet(); renderRecall(); }
   else if(SHEET.type === 'exam'){ E.pos = Math.max(0, Math.min(E.list.length-1, i)); closeSheet(); renderExam(); }
@@ -1643,6 +2208,7 @@ function curQ(){ return S.bank ? S.bank.questions[S.list[S.pos]] : null; }
 function startQuiz(bankId, mode, opts){
   if(CURRENT_USER.role === 'guest' && mode !== 'seq'){ requireAuth('其他练习模式'); return; }
   opts = opts || {}; const bank = DB.banks.find(b=>b.id === bankId);
+  if(!bank) return;
   let list = bank.questions.map((_, i)=>i);
   if(mode === 'random') shuffle(list);
   else if(mode === 'wrong') list = list.filter(i => { const p=peekProg(bank,bank.questions[i].id); return p && p.last === 'wrong'; });
@@ -1666,8 +2232,9 @@ function renderQuiz(){
   document.getElementById('q-progress-fill').style.width = ((S.pos + 1) / S.list.length * 100) + '%';
   let body = `<div class="q-meta"><span class="badge">${TYPE_LABEL[q.type]||'题目'}</span>${q.chapter?`<span class="badge badge-gray">${esc(q.chapter)}</span>`:''}${q.source==='ai'?`<span class="badge badge-ai">AI 答案</span>`:''}<span style="flex:1"></span><button class="fav-btn ${p.fav?'active':''}" onclick="toggleFav()">★</button></div>`;
   body += `<div class="q-stem">${esc(q.stem)}</div>`;
-  if(q.type === 'fill' || q.type === 'essay'){ body += `<textarea id="fill-input" class="fill-input" placeholder="输入答案..." ${S.submitted?'disabled':''} oninput="S.textInput['${q.id}']=this.value">${esc(S.textInput[q.id]||'')}</textarea>`; }
-  else{
+  if(q.type === 'fill' || q.type === 'essay'){
+    body += `<textarea id="fill-input" class="fill-input" placeholder="输入答案..." ${S.submitted?'disabled':''} oninput="S.textInput['${q.id}']=this.value">${esc(S.textInput[q.id]||'')}</textarea>`;
+  } else {
     body += `<div class="options">` + q.options.map(o=>{
       const isSel = S.sel.includes(o.key); const isAns = q.answer.includes(o.key); let cls = 'option';
       if(S.submitted){ if(isAns) cls+=' correct'; else if(isSel) cls+=' wrong'; } else if(isSel) cls+=' selected';
@@ -1675,40 +2242,64 @@ function renderQuiz(){
     }).join('') + `</div>`;
   }
   if(S.submitted){
-    let head = ''; if(q.type==='essay'&&S.pendingSelf) head = `<div class="explanation-title">参考答案</div>`; else if(S.correct===true) head = `<div class="explanation-title correct">✓ 正确</div>`; else if(S.correct===false) head = `<div class="explanation-title wrong">✗ 错误</div>`;
+    let head = '';
+    if(q.type==='essay'&&S.pendingSelf) head = `<div class="explanation-title">参考答案</div>`;
+    else if(S.correct===true) head = `<div class="explanation-title correct">✓ 正确</div>`;
+    else if(S.correct===false) head = `<div class="explanation-title wrong">✗ 错误</div>`;
     body += `<div class="explanation">${head}<div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}${(q.type==='essay'&&S.pendingSelf)?`<div class="self-grade"><button class="btn btn-ok" onclick="selfGrade(true)">✓ 我答对了</button><button class="btn btn-no" onclick="selfGrade(false)">✗ 我答错了</button></div>`:''}</div>`;
-    if(S.correct === false && q.type !== 'essay'){ body += `<div class="error-row"><span>错因：</span>${ERROR_TYPES.map(t=>`<button class="chip ${p.errorType===t?'active':''}" onclick="setErrorType('${t}')">${t}</button>`).join('')}</div>`; }
+    if(S.correct === false && q.type !== 'essay'){
+      body += `<div class="error-row"><span>错因：</span>${ERROR_TYPES.map(t=>`<button class="chip ${p.errorType===t?'active':''}" onclick="setErrorType('${t}')">${t}</button>`).join('')}</div>`;
+    }
   }
   document.getElementById('quiz-main').innerHTML = `<div class="q-card">${body}</div>`;
   const btnMain = document.getElementById('btn-main'); const btnPrev = document.getElementById('btn-prev'); btnPrev.disabled = S.pos === 0;
-  if(S.submitted){ if(q.type==='essay'&&S.pendingSelf){ btnMain.textContent='请先自评'; btnMain.disabled=true; } else { btnMain.disabled=false; btnMain.textContent=(S.pos>=S.list.length-1)?'完成':'下一题 →'; } }
-  else{ btnMain.disabled=false; btnMain.textContent='提交答案'; }
+  if(S.submitted){
+    if(q.type==='essay'&&S.pendingSelf){ btnMain.textContent='请先自评'; btnMain.disabled=true; }
+    else { btnMain.disabled=false; btnMain.textContent=(S.pos>=S.list.length-1)?'完成':'下一题 →'; }
+  } else {
+    btnMain.disabled=false; btnMain.textContent='提交答案';
+  }
 }
-function pickOption(key){ if(S.submitted) return; const q=curQ(); if(q.type==='single'||q.type==='judge') S.sel=[key]; else if(q.type==='multiple'){ const i=S.sel.indexOf(key); if(i>=0) S.sel.splice(i,1); else S.sel.push(key);} renderQuiz(); }
-function toggleFav(){ const q=curQ(); const p=getProg(S.bank,q.id); p.fav=!p.fav; saveLocalData(); renderQuiz(); toast(p.fav?'已收藏':'已取消收藏'); }
-function setErrorType(t){ const q=curQ(); const p=getProg(S.bank,q.id); p.errorType = (p.errorType===t)?null:t; saveLocalData(); renderQuiz(); toast(p.errorType?('错因已记录：'+p.errorType):'已清除错因'); }
+function pickOption(key){
+  if(S.submitted) return;
+  const q=curQ();
+  if(q.type==='single'||q.type==='judge') S.sel=[key];
+  else if(q.type==='multiple'){ const i=S.sel.indexOf(key); if(i>=0) S.sel.splice(i,1); else S.sel.push(key); }
+  renderQuiz();
+}
+function toggleFav(){ const q=curQ(); const p=getProg(S.bank,q.id); p.fav=!p.fav; markBankDirty(S.bank.id); saveLocalData(); renderQuiz(); toast(p.fav?'已收藏':'已取消收藏'); }
+function setErrorType(t){ const q=curQ(); const p=getProg(S.bank,q.id); p.errorType = (p.errorType===t)?null:t; markBankDirty(S.bank.id); saveLocalData(); renderQuiz(); toast(p.errorType?('错因已记录：'+p.errorType):'已清除错因'); }
 function mainAction(){
   const q = curQ();
   if(!S.submitted){
     if(q.type==='single'||q.type==='multiple'||q.type==='judge'){ if(S.sel.length===0){toast('请选择答案');return;} finishAnswer(checkAnswer(q,S.sel)); }
     else if(q.type==='fill'){ const v=(S.textInput[q.id]||'').trim(); if(!v){toast('请输入答案');return;} S.sel=[v]; finishAnswer(checkAnswer(q,S.sel)); }
     else{ S.submitted=true; S.pendingSelf=true; S.correct=null; renderQuiz(); }
-  }else nextQuestion();
+  } else nextQuestion();
 }
 function finishAnswer(ok){
   const q=curQ(); S.submitted=true; S.correct=ok; const p=getProg(S.bank,q.id);
   if(ok){p.right++;S.stats.right++;} else {p.wrong++;S.stats.wrong++;}
-  p.last=ok?'right':'wrong'; if(ok)p.errorType=null; updateSchedule(p,ok); saveLocalData(); renderQuiz();
+  p.last=ok?'right':'wrong'; if(ok)p.errorType=null; updateSchedule(p,ok);
+  markBankDirty(S.bank.id);
+  saveLocalData(); renderQuiz();
 }
-function selfGrade(ok){ const q=curQ(); S.pendingSelf=false; S.correct=ok; const p=getProg(S.bank,q.id); if(ok){p.right++;S.stats.right++;}else{p.wrong++;S.stats.wrong++;} p.last=ok?'right':'wrong'; updateSchedule(p,ok); saveLocalData(); renderQuiz(); }
+function selfGrade(ok){
+  const q=curQ(); S.pendingSelf=false; S.correct=ok; const p=getProg(S.bank,q.id);
+  if(ok){p.right++;S.stats.right++;}else{p.wrong++;S.stats.wrong++;}
+  p.last=ok?'right':'wrong'; updateSchedule(p,ok);
+  markBankDirty(S.bank.id);
+  saveLocalData(); renderQuiz();
+}
 function nextQuestion(){ if(S.pos>=S.list.length-1){finishQuiz();return;} S.pos++; resetQState(); renderQuiz(); }
 function prevQuestion(){ if(S.pos===0)return; S.pos--; resetQState(); renderQuiz(); }
-function exitQuiz(){ if(!confirm('确定退出？'))return; goHome(); }
+function exitQuiz(){ if(!confirm('确定退出？'))return; if(S.bank) maybePromptCloudUpload(S.bank.id); goHome(); }
 function finishQuiz(){
   if(S.timerId){clearInterval(S.timerId);S.timerId=null;}
   const rate = S.list.length ? Math.round(S.stats.right / S.list.length * 100) : 0;
   document.getElementById('result-content').innerHTML = `<div class="result-card"><div class="result-emoji">💪</div><div class="result-score">${rate}<span>%</span></div><div class="result-sub">正确率</div><div class="result-stats"><div><b>${S.stats.right}</b><span>答对</span></div><div><b>${S.stats.wrong}</b><span>答错</span></div></div><div class="result-actions"><button class="btn btn-primary" onclick="restartWrong()" ${S.stats.wrong?'':'disabled'}>错题重做</button><button class="btn" onclick="goHome()">返回首页</button></div></div>`;
   showPage('page-result');
+  if(S.bank) maybePromptCloudUpload(S.bank.id);
 }
 function restartWrong(){ if(S.bank) startQuiz(S.bank.id,'wrong'); }
 
@@ -1716,6 +2307,7 @@ let R = { bank:null, list:[], pos:0, showAnswer:true };
 function startRecall(bankId, opts){
   if(!requireAuth('背题模式')) return;
   opts = opts || {}; const bank = DB.banks.find(b=>b.id===bankId);
+  if(!bank) return;
   let list = bank.questions.map((_, i)=>i);
   if(opts.chapters && opts.chapters.length) list = list.filter(i => opts.chapters.includes(bank.questions[i].chapter||'未分类'));
   if(list.length === 0){ toast('无题目'); return; }
@@ -1724,12 +2316,28 @@ function startRecall(bankId, opts){
 }
 function renderRecall(){
   const q = R.bank.questions[R.list[R.pos]]; const p = getProg(R.bank, q.id);
+
+  if (!p.recallViewed) {
+    p.recallViewed = true;
+    markBankDirty(R.bank.id);
+    saveLocalData();
+  }
+
   document.getElementById('r-index').textContent=R.pos+1; document.getElementById('r-total').textContent=R.list.length;
   document.getElementById('r-progress-fill').style.width=((R.pos+1)/R.list.length*100)+'%';
   let html = `<div class="q-card"><div class="q-meta"><span class="badge">${TYPE_LABEL[q.type]||'题目'}</span>${q.chapter?`<span class="badge badge-gray">${esc(q.chapter)}</span>`:''}${q.source==='ai'?`<span class="badge badge-ai">AI 答案</span>`:''}<span style="flex:1"></span><button class="fav-btn ${p.fav?'active':''}" onclick="toggleFavRecall()">★</button></div><div class="q-stem">${esc(q.stem)}</div>`;
-  if(q.options && q.options.length){ html += `<div class="options">` + q.options.map(o=>{ const isAns = q.answer.includes(o.key); const cls = 'option'+(R.showAnswer&&isAns?' correct':''); return `<div class="${cls}"><span class="opt-key">${esc(o.key)}</span><span class="opt-text">${esc(o.text)}</span></div>`; }).join('') + `</div>`; }
-  if(R.showAnswer){ html += `<div class="explanation"><div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div>`; }
-  else html += `<div class="explanation" style="text-align:center;color:#8a92a6">答案已隐藏</div>`;
+  if(q.options && q.options.length){
+    html += `<div class="options">` + q.options.map(o=>{
+      const isAns = q.answer.includes(o.key);
+      const cls = 'option'+(R.showAnswer&&isAns?' correct':'');
+      return `<div class="${cls}"><span class="opt-key">${esc(o.key)}</span><span class="opt-text">${esc(o.text)}</span></div>`;
+    }).join('') + `</div>`;
+  }
+  if(R.showAnswer){
+    html += `<div class="explanation"><div class="answer-line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="explain-line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div>`;
+  } else {
+    html += `<div class="explanation" style="text-align:center;color:#8a92a6">答案已隐藏</div>`;
+  }
   document.getElementById('recall-main').innerHTML = html + `</div>`;
   document.getElementById('btn-r-prev').disabled = R.pos === 0;
   document.getElementById('btn-r-next').textContent = R.pos >= R.list.length-1 ? '完成' : '下一题 →';
@@ -1737,22 +2345,33 @@ function renderRecall(){
 function recallNext(){ if(R.pos>=R.list.length-1){exitRecall();return;} R.pos++; renderRecall(); }
 function recallPrev(){ if(R.pos===0)return; R.pos--; renderRecall(); }
 function toggleRecallAnswer(){ R.showAnswer=!R.showAnswer; document.getElementById('btn-toggle-answer').textContent=R.showAnswer?'隐藏答案':'显示答案'; renderRecall(); }
-function toggleFavRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=getProg(R.bank,q.id); p.fav=!p.fav; saveLocalData(); renderRecall(); }
-function exitRecall(){ R.bank=null; goHome(); }
+function toggleFavRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=getProg(R.bank,q.id); p.fav=!p.fav; markBankDirty(R.bank.id); saveLocalData(); renderRecall(); }
+function exitRecall(){ if(R.bank) maybePromptCloudUpload(R.bank.id); R.bank=null; goHome(); }
 
 let E = null;
 function pickExamQuestions(pool, target){
   const byType = {}; pool.forEach(x => { (byType[x.q.type] = byType[x.q.type] || []).push(x); });
   const total = pool.length; const picks = [];
-  Object.keys(byType).forEach(t => { const arr = [...byType[t]]; shuffle(arr); let n = Math.max(1, Math.round(arr.length / total * target)); n = Math.min(n, arr.length); picks.push(...arr.slice(0, n)); });
+  Object.keys(byType).forEach(t => {
+    const arr = [...byType[t]]; shuffle(arr);
+    let n = Math.max(1, Math.round(arr.length / total * target));
+    n = Math.min(n, arr.length);
+    picks.push(...arr.slice(0, n));
+  });
   shuffle(picks);
   let list = picks.slice(0, target).map(x => x.i);
-  if(list.length < target){ const used = new Set(list); const rest = pool.filter(x => !used.has(x.i)).map(x => x.i); shuffle(rest); list = list.concat(rest.slice(0, target - list.length)); }
+  if(list.length < target){
+    const used = new Set(list);
+    const rest = pool.filter(x => !used.has(x.i)).map(x => x.i);
+    shuffle(rest);
+    list = list.concat(rest.slice(0, target - list.length));
+  }
   return list;
 }
 function startExam(bankId, opts){
   if(!requireAuth('模拟考')) return;
   opts = opts || {}; const bank = DB.banks.find(b=>b.id===bankId);
+  if(!bank) return;
   let pool = bank.questions.map((q, i) => ({ q, i })).filter(x => x.q.type !== 'essay');
   if(opts.chapters && opts.chapters.length) pool = pool.filter(x => opts.chapters.includes(x.q.chapter||'未分类'));
   if(pool.length < 1){ toast('无可判分题'); return; }
@@ -1775,8 +2394,11 @@ function renderExam(){
   document.getElementById('exam-index').textContent=E.pos+1; document.getElementById('exam-total').textContent=E.list.length;
   document.getElementById('exam-progress').style.width = ((E.pos+1)/E.list.length*100)+'%';
   let body = `<div class="q-card"><div class="q-meta"><span class="badge">${TYPE_LABEL[q.type]||'题目'}</span>${q.chapter?`<span class="badge badge-gray">${esc(q.chapter)}</span>`:''}</div><div class="q-stem">${esc(q.stem)}</div>`;
-  if(q.type==='fill'){ body += `<textarea class="fill-input" oninput="E.answers['${q.id}']=[this.value]">${esc((E.answers[q.id]||[''])[0])}</textarea>`; }
-  else { body += `<div class="options">` + q.options.map(o=>`<div class="option ${sel.includes(o.key)?'selected':''}" onclick="examPick('${esc(o.key)}')"><span class="opt-key">${esc(o.key)}</span><span class="opt-text">${esc(o.text)}</span></div>`).join('') + `</div>`; }
+  if(q.type==='fill'){
+    body += `<textarea class="fill-input" oninput="E.answers['${q.id}']=[this.value]">${esc((E.answers[q.id]||[''])[0])}</textarea>`;
+  } else {
+    body += `<div class="options">` + q.options.map(o=>`<div class="option ${sel.includes(o.key)?'selected':''}" onclick="examPick('${esc(o.key)}')"><span class="opt-key">${esc(o.key)}</span><span class="opt-text">${esc(o.text)}</span></div>`).join('') + `</div>`;
+  }
   body += `</div>`;
   if(E.pos === E.list.length-1){ body += renderExamOverview(); }
   document.getElementById('exam-main').innerHTML = body;
@@ -1784,17 +2406,32 @@ function renderExam(){
   document.getElementById('exam-next').disabled = E.pos >= E.list.length-1;
 }
 function renderExamOverview(){
-  const answeredCount = E.list.filter(qi => { const q = E.bank.questions[qi]; const a = E.answers[q.id] || []; return a.length && String(a[0] || '').trim(); }).length;
+  const answeredCount = E.list.filter(qi => {
+    const q = E.bank.questions[qi];
+    const a = E.answers[q.id] || [];
+    return a.length && String(a[0] || '').trim();
+  }).length;
+
   const items = E.list.map((qi, idx) => {
-    const q = E.bank.questions[qi]; const a = E.answers[q.id] || []; const answered = a.length && String(a[0] || '').trim();
+    const q = E.bank.questions[qi]; const a = E.answers[q.id] || [];
+    const answered = a.length && String(a[0] || '').trim();
     let ansText = '';
-    if(answered){ if(q.type === 'fill') ansText = String(a[0]); else ansText = a.map(k => { const o = q.options.find(x => x.key === k); return o ? (k + '. ' + o.text) : k; }).join('  '); }
+    if(answered){
+      if(q.type === 'fill') ansText = String(a[0]);
+      else ansText = a.map(k => { const o = q.options.find(x => x.key === k); return o ? (k + '. ' + o.text) : k; }).join('  ');
+    }
     return `<div class="exam-ov-item" onclick="jumpExamTo(${idx})"><div class="ov-top"><span class="ov-no">第 ${idx + 1} 题</span><span class="badge badge-gray">${TYPE_LABEL[q.type] || '题目'}</span><span class="ov-status ${answered ? 'ok' : 'blank'}">${answered ? '已作答' : '未作答'}</span>${q.chapter ? `<span class="muted" style="font-size:12px">${esc(q.chapter)}</span>` : ''}</div><div class="ov-stem">${esc(q.stem)}</div>${answered ? `<div class="ov-ans">你的答案：${esc(ansText)}</div>` : ''}</div>`;
   }).join('');
+
   return `<div class="exam-overview"><div class="exam-ov-head"><span>📋 全部题目浏览</span><span class="muted" style="font-size:12.5px">已作答 ${answeredCount} / ${E.list.length}</span></div><p class="muted" style="font-size:12.5px;margin-bottom:12px">点击任意题目可跳转。下滑可浏览全部题目，检查无误后交卷。</p>${items}<div style="margin-top:16px;text-align:center"><button class="btn btn-primary" onclick="submitExam(false)" style="padding:12px 40px;font-size:15px">交卷</button></div></div>`;
 }
 function jumpExamTo(idx){ E.pos=idx; renderExam(); window.scrollTo(0,0); }
-function examPick(key){ const q=E.bank.questions[E.list[E.pos]]; if(q.type==='single'||q.type==='judge') E.answers[q.id]=[key]; else { const cur=E.answers[q.id]||[]; const i=cur.indexOf(key); if(i>=0)cur.splice(i,1);else cur.push(key); E.answers[q.id]=cur; } renderExam(); }
+function examPick(key){
+  const q=E.bank.questions[E.list[E.pos]];
+  if(q.type==='single'||q.type==='judge') E.answers[q.id]=[key];
+  else { const cur=E.answers[q.id]||[]; const i=cur.indexOf(key); if(i>=0)cur.splice(i,1);else cur.push(key); E.answers[q.id]=cur; }
+  renderExam();
+}
 function examNext(){ if(E.pos<E.list.length-1){ E.pos++; renderExam(); window.scrollTo(0,0); } }
 function examPrev(){ if(E.pos>0){ E.pos--; renderExam(); window.scrollTo(0,0); } }
 function exitExam(){ if(!E)return; if(!E.submitted&&!confirm('退出不保存成绩'))return; clearInterval(E.timerId); E=null; goHome(); }
@@ -1804,23 +2441,52 @@ function submitExam(auto){
   E.submitted=true; E.usedSecs=Math.floor((Date.now()-E.startTime)/1000); clearInterval(E.timerId);
   let right=0,wrong=0,blank=0; const details=[]; const chapterMap={};
   E.list.forEach(i=>{
-    const q=E.bank.questions[i]; const ua=E.answers[q.id]||[]; const isBlank=!ua.length||!String(ua[0]||'').trim(); let ok=false;
+    const q=E.bank.questions[i]; const ua=E.answers[q.id]||[];
+    const isBlank=!ua.length||!String(ua[0]||'').trim(); let ok=false;
     if(!isBlank) ok=!!checkAnswer(q,ua);
     if(isBlank) blank++; else if(ok) right++; else wrong++;
-    if(!isBlank){ const p=getProg(E.bank,q.id); if(ok){p.right++;p.last='right';p.errorType=null;}else{p.wrong++;p.last='wrong';} updateSchedule(p,ok); }
-    const ch=q.chapter||'未分类'; if(!chapterMap[ch]) chapterMap[ch]={total:0,right:0,wrong:0,blank:0};
-    chapterMap[ch].total++; if(isBlank) chapterMap[ch].blank++; else if(ok) chapterMap[ch].right++; else chapterMap[ch].wrong++;
+    if(!isBlank){
+      const p=getProg(E.bank,q.id);
+      if(ok){p.right++;p.last='right';p.errorType=null;}else{p.wrong++;p.last='wrong';}
+      updateSchedule(p,ok);
+    }
+    const ch=q.chapter||'未分类';
+    if(!chapterMap[ch]) chapterMap[ch]={total:0,right:0,wrong:0,blank:0};
+    chapterMap[ch].total++;
+    if(isBlank) chapterMap[ch].blank++; else if(ok) chapterMap[ch].right++; else chapterMap[ch].wrong++;
     details.push({q,ua,ok,isBlank});
   });
-  saveLocalData(); renderExamResult({right,wrong,blank,details,chapterMap,auto});
+  markBankDirty(E.bank.id);
+  saveLocalData();
+  renderExamResult({right,wrong,blank,details,chapterMap,auto});
+  if(E && E.bank) maybePromptCloudUpload(E.bank.id);
 }
 function renderExamResult(data){
-  const {right,wrong,blank,details,chapterMap,auto}=data; const total=right+wrong+blank; const rate=total?Math.round(right/total*100):0;
+  const {right,wrong,blank,details,chapterMap,auto}=data;
+  const total=right+wrong+blank; const rate=total?Math.round(right/total*100):0;
   let emoji='💪', tip='继续加油，把错题和薄弱章节再过一遍。';
-  if(rate>=90){emoji='🏆';tip='状态极佳，保持到考试当天！';}else if(rate>=75){emoji='🎉';tip='不错，重点看错题和薄弱章节即可。';}else if(rate>=60){emoji='📈';tip='刚过及格线，建议再刷一遍错题。';}
-  const rows=Object.keys(chapterMap).map(ch=>{const s=chapterMap[ch];const r=s.total?Math.round(s.right/s.total*100):0;return `<tr><td>${esc(ch)}</td><td>${s.total}</td><td>${s.right}</td><td class="${r>=70?'good':(r<50?'bad':'')}">${r}%</td></tr>`;}).join('');
+  if(rate>=90){emoji='🏆';tip='状态极佳，保持到考试当天！';}
+  else if(rate>=75){emoji='🎉';tip='不错，重点看错题和薄弱章节即可。';}
+  else if(rate>=60){emoji='📈';tip='刚过及格线，建议再刷一遍错题。';}
+
+  const rows=Object.keys(chapterMap).map(ch=>{
+    const s=chapterMap[ch]; const r=s.total?Math.round(s.right/s.total*100):0;
+    return `<tr><td>${esc(ch)}</td><td>${s.total}</td><td>${s.right}</td><td class="${r>=70?'good':(r<50?'bad':'')}">${r}%</td></tr>`;
+  }).join('');
+
   const weak=Object.keys(chapterMap).map(ch=>({ch,s:chapterMap[ch]})).filter(x=>x.s.total&&(x.s.right/x.s.total)<0.6).sort((a,b)=>(a.s.right/a.s.total)-(b.s.right/b.s.total));
-  const reviewItems=details.map((d,idx)=>{const q=d.q;const status=d.isBlank?'— 未作答':(d.ok?'✓ 正确':'✗ 错误');const color=d.isBlank?'#8a92a6':(d.ok?'#16a34a':'#dc2626');let ua='';if(d.isBlank)ua='（未作答）';else if(q.type==='fill')ua=String(d.ua[0]||'');else ua=d.ua.map(k=>{const o=q.options.find(x=>x.key===k);return o?(k+'. '+o.text):k;}).join('  ');return `<details class="review-item"><summary><span style="color:${color};font-weight:700">${status}</span><span>第 ${idx+1} 题 · ${TYPE_LABEL[q.type]||'题目'}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">${esc((q.stem||'').slice(0,22))}${q.stem.length>22?'…':''}</span></summary><div class="review-body"><div class="stem">${esc(q.stem)}</div><div class="line"><b>你的答案：</b>${esc(ua)}</div><div class="line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div></details>`;}).join('');
+
+  const reviewItems=details.map((d,idx)=>{
+    const q=d.q;
+    const status=d.isBlank?'— 未作答':(d.ok?'✓ 正确':'✗ 错误');
+    const color=d.isBlank?'#8a92a6':(d.ok?'#16a34a':'#dc2626');
+    let ua='';
+    if(d.isBlank) ua='（未作答）';
+    else if(q.type==='fill') ua=String(d.ua[0]||'');
+    else ua=d.ua.map(k=>{const o=q.options.find(x=>x.key===k);return o?(k+'. '+o.text):k;}).join('  ');
+    return `<details class="review-item"><summary><span style="color:${color};font-weight:700">${status}</span><span>第 ${idx+1} 题 · ${TYPE_LABEL[q.type]||'题目'}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">${esc((q.stem||'').slice(0,22))}${q.stem.length>22?'…':''}</span></summary><div class="review-body"><div class="stem">${esc(q.stem)}</div><div class="line"><b>你的答案：</b>${esc(ua)}</div><div class="line"><b>正确答案：</b>${esc(answerDisplay(q))}</div>${q.explanation?`<div class="line"><b>解析：</b>${esc(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div></details>`;
+  }).join('');
+
   const bankId=E?E.bank.id:'';
   document.getElementById('exam-result-content').innerHTML = `<div class="result-card" style="margin-top:0"><div class="result-emoji">${emoji}</div><div class="result-score">${rate}<span>%</span></div><div class="result-sub">${auto?'时间到，已自动交卷':'模拟考正确率'}</div><div class="result-stats"><div><b>${right}</b><span>答对</span></div><div><b>${wrong}</b><span>答错</span></div><div><b>${blank}</b><span>未答</span></div><div><b>${fmtTime(E?E.usedSecs:0)}</b><span>用时</span></div></div><p class="muted" style="margin-bottom:22px">${tip}</p><div class="result-actions"><button class="btn btn-primary" onclick="retryExam('${bankId}')">再考一次</button><button class="btn" onclick="goHome()">返回首页</button></div></div><div class="card"><h2>📊 分章节正确率</h2><table class="report-table"><thead><tr><th>章节</th><th>题数</th><th>答对</th><th>正确率</th></tr></thead><tbody>${rows}</tbody></table>${weak.length?`<div class="weak-tip" style="margin-top:14px">⚠️ 建议重点复习：${weak.map(x=>'「'+esc(x.ch)+'」').join('、')}</div>`:`<p class="muted" style="margin-top:14px">各章节表现均衡，保持住。</p>`}</div><div class="card"><h2>📝 逐题回顾（点开可看解析）</h2>${reviewItems}</div>`;
   showPage('page-exam-result');
@@ -1836,13 +2502,21 @@ function openChapters(bankId){
 }
 function renderChapters(){
   const bank=CH.bank; if(!bank)return; const stats=chapterStats(bank); const force=!!bank.forceUnlock;
-  if(stats.length===0){document.getElementById('chapters-list').innerHTML=`<div class="empty"><div class="big">📂</div><p>题库中没有填写章节信息</p><p style="font-size:13px">请在导入时让 AI 填写每道题的 chapter 字段</p></div>`;document.getElementById('btn-force-unlock').style.display='none';return;}
+  if(stats.length===0){
+    document.getElementById('chapters-list').innerHTML=`<div class="empty"><div class="big">📂</div><p>题库中没有填写章节信息</p><p style="font-size:13px">请在导入时让 AI 填写每道题的 chapter 字段</p></div>`;
+    document.getElementById('btn-force-unlock').style.display='none';
+    return;
+  }
   document.getElementById('btn-force-unlock').style.display='inline-block';
   let prevPassed=true; let html='';
   stats.forEach((s,idx)=>{
-    const passed=s.total>0&&s.right/s.total>=0.7; const unlocked=force||idx===0||prevPassed; const rate=s.total?Math.round(s.right/s.total*100):0;
+    const passed=s.total>0&&s.right/s.total>=0.7;
+    const unlocked=force||idx===0||prevPassed;
+    const rate=s.total?Math.round(s.right/s.total*100):0;
     let stateText='', stateColor='#8a92a6';
-    if(passed){stateText='✓ 已通关';stateColor='#16a34a';}else if(unlocked){stateText='可挑战';stateColor='#4f6ef7';}else{stateText='🔒 未解锁';}
+    if(passed){stateText='✓ 已通关';stateColor='#16a34a';}
+    else if(unlocked){stateText='可挑战';stateColor='#4f6ef7';}
+    else{stateText='🔒 未解锁';}
     html+=`<div class="chapter-item ${unlocked?'':'locked'}"><div class="chapter-info"><div class="chapter-name">${idx+1}. ${esc(s.name)}</div><div class="chapter-sub">${s.total} 题 · 已做 ${s.answered} 题 · 答对 ${s.right} 题 · 达标率 ${rate}%（需 70%）</div><div class="chapter-bar"><div style="width:${Math.min(100, rate)}%"></div></div></div><div class="chapter-state" style="color:${stateColor}">${stateText}</div><button class="btn ${passed?'':'btn-primary'}" onclick="enterChapter(decodeURIComponent('${jsStr(s.name)}'), ${unlocked})">${passed?'重刷':'进入'}</button></div>`;
     prevPassed=passed;
   });
@@ -1880,8 +2554,14 @@ function exportWrongQuestions(bankId) {
     content += `\n---\n\n`;
   });
   const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${bank.name}-错题本.md`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('错题本已导出');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${bank.name}-错题本.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('错题本已导出');
 }
 
 const SAMPLE_BANK = {
@@ -1895,19 +2575,84 @@ const SAMPLE_BANK = {
   ]
 };
 
+/* 结束/退出时提示上传云端 */
+function maybePromptCloudUpload(bankId) {
+  if (!bankId || CURRENT_USER.role === 'guest') return;
+  const bank = DB.banks.find(b => b.id === bankId);
+  if (!bank || !bank.isCloud) return;
+  const modal = document.getElementById('cloud-upload-prompt-modal');
+  if (!modal || modal.classList.contains('show')) return;
+
+  CLOUD_PROMPT_BANK_ID = bankId;
+  const bankEl = document.getElementById('cloud-upload-prompt-bank');
+  if (bankEl) bankEl.textContent = bank.name || '';
+  const chk = document.getElementById('cloud-upload-prompt-check');
+  if (chk) chk.checked = true;
+  modal.classList.add('show');
+}
+
+function cancelCloudUploadPrompt() {
+  document.getElementById('cloud-upload-prompt-modal').classList.remove('show');
+  CLOUD_PROMPT_BANK_ID = null;
+}
+
+function confirmCloudUploadPrompt() {
+  const id = CLOUD_PROMPT_BANK_ID;
+  const chk = document.getElementById('cloud-upload-prompt-check');
+  const upload = chk && chk.checked;
+  document.getElementById('cloud-upload-prompt-modal').classList.remove('show');
+  CLOUD_PROMPT_BANK_ID = null;
+  if (upload && id) {
+    syncSelectedToCloud([id], { stay: true, title: '正在上传本次进度...' });
+  }
+}
+
 // 启动
 initAuth();
 document.getElementById('ai-prompt').textContent = AI_PROMPT;
 
 document.addEventListener('keydown', e => {
-  if(anyModalOpen()){ if(e.key === 'Escape'){ closeScopeDialog(); closeSheet(); closeLoginModal(); closePwdModal(); closeDeleteModal(); closeEditBankModal(); } return; }
-  if(document.getElementById('page-recall').classList.contains('active')){ if(e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); recallNext(); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); recallPrev(); } else if(e.key === ' '){ e.preventDefault(); toggleRecallAnswer(); } return; }
-  if(document.getElementById('page-exam').classList.contains('active')){ if(!E || E.submitted) return; if(e.target.tagName === 'TEXTAREA') return; if(e.key === 'ArrowRight'){ e.preventDefault(); examNext(); return; } if(e.key === 'ArrowLeft'){ e.preventDefault(); examPrev(); return; } const q = E.bank.questions[E.list[E.pos]]; if(q && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); examPick(k); } } return; }
+  if(anyModalOpen()){
+    if(e.key === 'Escape'){
+      closeScopeDialog();
+      closeSheet();
+      closeLoginModal();
+      closePwdModal();
+      closeDeleteModal();
+      closeEditBankModal();
+      closeDeleteBankModal();
+      cancelCloudUploadPrompt();
+    }
+    return;
+  }
+  if(document.getElementById('page-recall').classList.contains('active')){
+    if(e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); recallNext(); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); recallPrev(); }
+    else if(e.key === ' '){ e.preventDefault(); toggleRecallAnswer(); }
+    return;
+  }
+  if(document.getElementById('page-exam').classList.contains('active')){
+    if(!E || E.submitted) return;
+    if(e.target.tagName === 'TEXTAREA') return;
+    if(e.key === 'ArrowRight'){ e.preventDefault(); examNext(); return; }
+    if(e.key === 'ArrowLeft'){ e.preventDefault(); examPrev(); return; }
+    const q = E.bank.questions[E.list[E.pos]];
+    if(q && q.options && q.options.length){
+      const k = e.key.toUpperCase();
+      if(q.options.some(o => o.key === k)){ e.preventDefault(); examPick(k); }
+    }
+    return;
+  }
   if(!document.getElementById('page-quiz').classList.contains('active')) return;
   if(e.target.tagName === 'TEXTAREA') return;
   const q = curQ(); if(!q) return;
-  if(e.key === 'Enter'){ e.preventDefault(); if(!document.getElementById('btn-main').disabled) mainAction(); }
-  else if(!S.submitted && q.options && q.options.length){ const k = e.key.toUpperCase(); if(q.options.some(o => o.key === k)){ e.preventDefault(); pickOption(k); } }
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(!document.getElementById('btn-main').disabled) mainAction();
+  } else if(!S.submitted && q.options && q.options.length){
+    const k = e.key.toUpperCase();
+    if(q.options.some(o => o.key === k)){ e.preventDefault(); pickOption(k); }
+  }
 });
 </script>
 </body>
