@@ -244,7 +244,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .upload-progress-bar-wrap{height:8px;background:#eef0f6;border-radius:4px;overflow:hidden;margin-top:20px;}
 #global-upload-progress{height:100%;background:#4f6ef7;width:0;transition:width .2s;}
 
-/* 新增 */
+/* 编辑页吸顶工具栏 & 云端标识 */
 .edit-toolbar{position:sticky;top:57px;z-index:19;background:#f4f5f9;padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
 .edit-view-btn{border:1px solid #e6e8f0;background:#fff;color:#5a6478;padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;}
 .edit-view-btn.active{background:#eef2ff;border-color:#4f6ef7;color:#4f6ef7;font-weight:600;}
@@ -488,7 +488,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <div class="modal-body">
       <div class="scope-switch">
         <button class="scope-tab active" data-scope="all" onclick="setScopeMode('all')">全部题目</button>
-        <button class="scope-tab" data-scope="chapter" onclick="setScopeMode('chapter')">按章节选择</button>
+        <button class="scope-tab" data-scope="chapter" onclick="setScopeMode('chapter')">按章节</button>
+        <button class="scope-tab" data-scope="type" onclick="setScopeMode('type')">按题型</button>
       </div>
       <div id="scope-chapter-wrap" style="display:none">
         <div class="chapter-chips-header">
@@ -498,13 +499,31 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
         <div class="chapter-chips" id="scope-chapters"></div>
         <p class="muted" id="scope-chapter-hint" style="margin-top:10px">默认无选择，可多选</p>
       </div>
-      <div id="scope-exam-wrap" style="display:none">
-        <label class="scope-label">组题数量</label>
-        <div class="scope-range-row">
-          <input type="range" id="scope-exam-range" min="1" max="300" value="30" oninput="onExamRangeInput(this.value)">
-          <input type="number" id="scope-exam-num" min="1" max="300" value="30" class="num-input" oninput="onExamNumInput(this.value)">
+      <div id="scope-type-wrap" style="display:none">
+        <div class="chapter-chips-header">
+          <span class="muted">点击选择题型</span>
+          <button class="btn btn-ghost" onclick="toggleAllTypes()" style="padding:2px 8px;font-size:12px;color:#4f6ef7;">全选/取消全选</button>
         </div>
-        <p class="muted" id="scope-exam-hint" style="margin-top:10px"></p>
+        <div class="chapter-chips" id="scope-types"></div>
+        <p class="muted" id="scope-type-hint" style="margin-top:10px">默认无选择，可多选</p>
+      </div>
+      <div id="scope-exam-wrap" style="display:none">
+        <div class="scope-switch" style="margin-bottom:12px;">
+          <button class="scope-tab active" data-exam-mode="auto" onclick="setExamMode('auto')">自动组卷</button>
+          <button class="scope-tab" data-exam-mode="custom" onclick="setExamMode('custom')">自定义结构</button>
+        </div>
+        <div id="scope-exam-auto-wrap">
+          <label class="scope-label">组题数量</label>
+          <div class="scope-range-row">
+            <input type="range" id="scope-exam-range" min="1" max="300" value="30" oninput="onExamRangeInput(this.value)">
+            <input type="number" id="scope-exam-num" min="1" max="300" value="30" class="num-input" oninput="onExamNumInput(this.value)">
+          </div>
+          <p class="muted" id="scope-exam-hint" style="margin-top:10px"></p>
+        </div>
+        <div id="scope-exam-custom-wrap" style="display:none">
+          <p class="muted" style="margin-bottom:8px">设置每种题型的数量（未填表示该题型不抽取）</p>
+          <div id="scope-exam-structure"></div>
+        </div>
       </div>
       <div id="scope-start-wrap">
         <label class="scope-label">起始题号（可选）</label>
@@ -1106,7 +1125,18 @@ async function adminDeleteVerify(email) {
 }
 
 function copyVerifyTemplate(name, code) {
-  const text = `您好 ${name}，您的注册验证码是：${code}，请在 1 小时内完成注册。请勿泄露给他人。`;
+  const text = `亲爱的${name}同学，你好：
+
+我们收到了你注册「期末刷题系统」的申请。你的专属验证码如下：
+
+    👉 ${code} 👈
+
+请打开网站 https://321321.cloud ，在注册页面输入此验证码以完成账号创建。
+
+⚠️ 提示
+1. 该验证码有效期为 1 小时，请尽快使用。
+2. 为了你的账号安全，请勿将此验证码泄露给他人。
+3.如果这不是你本人的操作，请忽略此消息。`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => toast('验证码模板已复制')).catch(() => fallbackCopy(text));
   } else {
@@ -1137,20 +1167,89 @@ function openEditQuestionsPage(bankId) {
   showPage('page-edit-questions');
 }
 
+function collectEditDOMToBank() {
+  if (!editingBankId) return false;
+  const bank = DB.banks.find(x => x.id === editingBankId);
+  if (!bank) return false;
+  let changed = false;
+  const cards = document.querySelectorAll('.edit-q-card');
+  cards.forEach(card => {
+    const idx = parseInt(card.dataset.index);
+    const q = bank.questions[idx];
+    if (!q) return;
+
+    const before = JSON.stringify({
+      stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation
+    });
+
+    const stemEl = card.querySelector('.edit-stem');
+    if (stemEl) q.stem = stemEl.value.trim();
+
+    const optInputs = card.querySelectorAll('.edit-opt');
+    if (optInputs.length > 0) {
+      q.options = Array.from(optInputs).map(inp => ({
+        key: inp.dataset.key,
+        text: inp.value.trim()
+      })).filter(o => o.text);
+    }
+
+    const ansEl = card.querySelector('.edit-answer');
+    if (ansEl) {
+      const ansStr = ansEl.value.trim();
+      q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
+    }
+
+    const expEl = card.querySelector('.edit-exp');
+    if (expEl) q.explanation = expEl.value.trim();
+
+    const after = JSON.stringify({
+      stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation
+    });
+
+    if (before !== after) {
+      changed = true;
+      if (q.source === 'ai') q.source = 'original';
+    }
+  });
+  if (changed) {
+    markBankDirty(editingBankId);
+    saveLocalData();
+  }
+  return changed;
+}
+
 function filterEditQuestions() {
+  collectEditDOMToBank();
+
+  const numStr = document.getElementById('edit-filter-num').value.trim();
   currentEditFilter.chapter = document.getElementById('edit-filter-chapter').value;
-  currentEditFilter.num = document.getElementById('edit-filter-num').value.trim();
-  EDIT_STATE.singleIndex = 0;
+
+  if (numStr) {
+    const num = parseInt(numStr);
+    if (num >= 1) {
+      currentEditFilter.chapter = 'all';
+      document.getElementById('edit-filter-chapter').value = 'all';
+      EDIT_STATE.view = 'single';
+      EDIT_STATE.singleIndex = num - 1;
+    }
+    currentEditFilter.num = '';
+    document.getElementById('edit-filter-num').value = '';
+  } else {
+    EDIT_STATE.singleIndex = 0;
+  }
+
   renderEditQuestionsList();
 }
 
 function setEditView(mode) {
+  collectEditDOMToBank();
   EDIT_STATE.view = mode === 'single' ? 'single' : 'all';
   EDIT_STATE.singleIndex = 0;
   renderEditQuestionsList();
 }
 
 function editSingleMove(delta) {
+  collectEditDOMToBank();
   EDIT_STATE.singleIndex += delta;
   renderEditQuestionsList();
 }
@@ -1175,10 +1274,6 @@ function renderEditQuestionsList() {
 
   if (currentEditFilter.chapter !== 'all') {
     displayQuestions = displayQuestions.filter(item => (item.q.chapter || '未分类') === currentEditFilter.chapter);
-  }
-  if (currentEditFilter.num) {
-    const targetNum = parseInt(currentEditFilter.num) - 1;
-    displayQuestions = displayQuestions.filter(item => item.originalIndex === targetNum);
   }
 
   if (displayQuestions.length === 0) {
@@ -1246,52 +1341,9 @@ async function saveAllQuestionsEdit() {
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
 
-  const cards = document.querySelectorAll('.edit-q-card');
-  let changedAny = false;
+  const changed = collectEditDOMToBank();
 
-  cards.forEach(card => {
-    const idx = parseInt(card.dataset.index);
-    const q = bank.questions[idx];
-    if (!q) return;
-
-    const before = JSON.stringify({
-      stem: q.stem,
-      options: q.options,
-      answer: q.answer,
-      explanation: q.explanation
-    });
-
-    q.stem = card.querySelector('.edit-stem').value.trim();
-
-    const optInputs = card.querySelectorAll('.edit-opt');
-    if (optInputs.length > 0) {
-      q.options = Array.from(optInputs).map(inp => ({
-        key: inp.dataset.key,
-        text: inp.value.trim()
-      })).filter(o => o.text);
-    } else {
-      q.options = [];
-    }
-
-    const ansStr = card.querySelector('.edit-answer').value.trim();
-    q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
-
-    q.explanation = card.querySelector('.edit-exp').value.trim();
-
-    const after = JSON.stringify({
-      stem: q.stem,
-      options: q.options,
-      answer: q.answer,
-      explanation: q.explanation
-    });
-
-    if (before !== after) {
-      changedAny = true;
-      if (q.source === 'ai') q.source = 'original';
-    }
-  });
-
-  if (changedAny) markBankDirty(editingBankId);
+  if (changed) markBankDirty(editingBankId);
   saveLocalData();
 
   if (bank.isCloud && CURRENT_USER.role !== 'guest') {
@@ -2067,14 +2119,32 @@ function answerDisplay(q){
   return q.answer.join('\n');
 }
 
-let SCOPE = { type:'', mode:'', bankId:'', scopeMode:'all', chapters:[], chapterList:[], chapterCounts:{}, examCount:30, maxExam:0 };
+let SCOPE = {
+  type:'', mode:'', bankId:'',
+  scopeMode:'all',
+  chapters:[], chapterList:[], chapterCounts:{},
+  types:[], typeList:[], typeCounts:{},
+  examCount:30, maxExam:0,
+  examMode:'auto', examStructure:{}
+};
+
 function openScopeDialog(opts){
   const bank = DB.banks.find(b => b.id === opts.bankId); if(!bank){ toast('题库不存在'); return; }
   SCOPE.type = opts.type; SCOPE.mode = opts.mode || ''; SCOPE.bankId = opts.bankId;
-  SCOPE.scopeMode = 'all'; SCOPE.chapters = []; SCOPE.maxExam = 0; SCOPE.examCount = 30;
+  SCOPE.scopeMode = 'all'; SCOPE.chapters = []; SCOPE.types = [];
+  SCOPE.maxExam = 0; SCOPE.examCount = 30;
+  SCOPE.examMode = 'auto';
+  SCOPE.examStructure = {};
+
   const counts = {};
   bank.questions.forEach(q => { const ch = q.chapter || '未分类'; counts[ch] = (counts[ch] || 0) + 1; });
   SCOPE.chapterList = Object.keys(counts); SCOPE.chapterCounts = counts;
+
+  const typeCounts = {};
+  bank.questions.forEach(q => { typeCounts[q.type] = (typeCounts[q.type] || 0) + 1; });
+  SCOPE.typeList = Object.keys(typeCounts);
+  SCOPE.typeCounts = typeCounts;
+
   const titles = { seq:'开始练习', random:'随机练习', wrong:'错题重做', fav:'收藏练习', review:'今日复习' };
   let title = '';
   if(SCOPE.type === 'quiz') title = titles[SCOPE.mode] || '开始练习';
@@ -2084,18 +2154,32 @@ function openScopeDialog(opts){
   document.getElementById('scope-exam-wrap').style.display = SCOPE.type === 'exam' ? 'block' : 'none';
   document.getElementById('scope-start-wrap').style.display = SCOPE.type === 'exam' ? 'none' : 'block';
   const startEl = document.getElementById('scope-start'); startEl.value = 1; startEl.min = 1;
-  renderScopeChapters(); setScopeMode('all'); document.getElementById('scope-modal').classList.add('show');
+
+  renderScopeChapters();
+  renderScopeTypes();
+  setScopeMode('all');
+  setExamMode('auto');
+  document.getElementById('scope-modal').classList.add('show');
 }
 function closeScopeDialog(){ document.getElementById('scope-modal').classList.remove('show'); }
+
 function setScopeMode(m){
   if(m === 'chapter' && SCOPE.chapterList.length === 0){ toast('该题库未设置章节'); return; }
+  if(m === 'type' && SCOPE.typeList.length === 0){ toast('该题库无可用题型'); return; }
   SCOPE.scopeMode = m;
-  document.querySelectorAll('.scope-tab').forEach(t => t.classList.toggle('active', t.dataset.scope === m));
+  document.querySelectorAll('.scope-tab[data-scope]').forEach(t => t.classList.toggle('active', t.dataset.scope === m));
   document.getElementById('scope-chapter-wrap').style.display = m === 'chapter' ? 'block' : 'none';
-  if(SCOPE.type === 'exam') updateExamRange();
+  const tw = document.getElementById('scope-type-wrap');
+  if (tw) tw.style.display = m === 'type' ? 'block' : 'none';
+  if(SCOPE.type === 'exam'){
+    updateExamRange();
+    if (SCOPE.examMode === 'custom') renderExamStructure();
+  }
 }
+
 function renderScopeChapters(){
   const box = document.getElementById('scope-chapters');
+  if(!box) return;
   if(SCOPE.chapterList.length === 0){ box.innerHTML = '<p class="muted">题库未设置章节</p>'; return; }
   box.innerHTML = SCOPE.chapterList.map(ch => {
     const on = SCOPE.chapters.includes(ch);
@@ -2105,18 +2189,103 @@ function renderScopeChapters(){
 function toggleAllChapters() {
   if (SCOPE.chapters.length === SCOPE.chapterList.length) SCOPE.chapters = [];
   else SCOPE.chapters = [...SCOPE.chapterList];
-  renderScopeChapters(); if(SCOPE.type === 'exam') updateExamRange();
+  renderScopeChapters();
+  if(SCOPE.type === 'exam'){
+    updateExamRange();
+    if (SCOPE.examMode === 'custom') renderExamStructure();
+  }
 }
 function toggleScopeChapter(ch){
   const i = SCOPE.chapters.indexOf(ch);
   if(i >= 0) SCOPE.chapters.splice(i, 1); else SCOPE.chapters.push(ch);
-  renderScopeChapters(); if(SCOPE.type === 'exam') updateExamRange();
+  renderScopeChapters();
+  if(SCOPE.type === 'exam'){
+    updateExamRange();
+    if (SCOPE.examMode === 'custom') renderExamStructure();
+  }
 }
+
+function renderScopeTypes(){
+  const box = document.getElementById('scope-types');
+  if(!box) return;
+  if(SCOPE.typeList.length === 0){ box.innerHTML = '<p class="muted">题库未设置题型</p>'; return; }
+  box.innerHTML = SCOPE.typeList.map(t => {
+    const on = SCOPE.types.includes(t);
+    const label = TYPE_LABEL[t] || t;
+    return `<button class="chapter-chip ${on ? 'on' : ''}" onclick="toggleScopeType('${t}')">${esc(label)}<small>${SCOPE.typeCounts[t]}</small></button>`;
+  }).join('');
+}
+function toggleAllTypes() {
+  if (SCOPE.types.length === SCOPE.typeList.length) SCOPE.types = [];
+  else SCOPE.types = [...SCOPE.typeList];
+  renderScopeTypes();
+  if(SCOPE.type === 'exam'){
+    updateExamRange();
+    if (SCOPE.examMode === 'custom') renderExamStructure();
+  }
+}
+function toggleScopeType(t) {
+  const i = SCOPE.types.indexOf(t);
+  if (i >= 0) SCOPE.types.splice(i, 1); else SCOPE.types.push(t);
+  renderScopeTypes();
+  if(SCOPE.type === 'exam'){
+    updateExamRange();
+    if (SCOPE.examMode === 'custom') renderExamStructure();
+  }
+}
+
+function setExamMode(mode) {
+  SCOPE.examMode = mode;
+  document.querySelectorAll('.scope-tab[data-exam-mode]').forEach(t => t.classList.toggle('active', t.dataset.examMode === mode));
+  const autoWrap = document.getElementById('scope-exam-auto-wrap');
+  const customWrap = document.getElementById('scope-exam-custom-wrap');
+  if (autoWrap) autoWrap.style.display = mode === 'auto' ? 'block' : 'none';
+  if (customWrap) customWrap.style.display = mode === 'custom' ? 'block' : 'none';
+  if (mode === 'custom') renderExamStructure();
+}
+
+function renderExamStructure() {
+  const bank = DB.banks.find(b => b.id === SCOPE.bankId);
+  if (!bank) return;
+  let pool = bank.questions.filter(q => q.type !== 'essay');
+  if (SCOPE.scopeMode === 'chapter' && SCOPE.chapters.length) {
+    pool = pool.filter(q => SCOPE.chapters.includes(q.chapter || '未分类'));
+  }
+  if (SCOPE.scopeMode === 'type' && SCOPE.types.length) {
+    pool = pool.filter(q => SCOPE.types.includes(q.type));
+  }
+  const byType = {};
+  pool.forEach(q => { byType[q.type] = (byType[q.type] || 0) + 1; });
+
+  const allTypes = ['single', 'multiple', 'judge', 'fill'];
+  const box = document.getElementById('scope-exam-structure');
+  if (!box) return;
+
+  const rows = allTypes.filter(t => byType[t] > 0).map(t => {
+    const avail = byType[t];
+    const cur = SCOPE.examStructure[t] || 0;
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span style="flex:1;font-size:13px;">${TYPE_LABEL[t]} <span class="muted">（可用 ${avail}）</span></span>
+      <input type="number" class="num-input" min="0" max="${avail}" value="${cur}" style="width:80px;" oninput="onExamStructureInput('${t}', this.value)">
+    </div>`;
+  }).join('');
+
+  box.innerHTML = rows || '<p class="muted">当前范围内无可抽题</p>';
+}
+
+function onExamStructureInput(type, val) {
+  let n = parseInt(val) || 0;
+  if (n < 0) n = 0;
+  SCOPE.examStructure[type] = n;
+  SCOPE.examCount = Object.values(SCOPE.examStructure).reduce((a, b) => a + b, 0);
+}
+
 function updateExamRange(){
   if(SCOPE.type !== 'exam') return;
   const bank = DB.banks.find(b => b.id === SCOPE.bankId); if(!bank) return;
   let pool = bank.questions.map((q, i) => ({ q, i })).filter(x => x.q.type !== 'essay');
   if(SCOPE.scopeMode === 'chapter' && SCOPE.chapters.length){ pool = pool.filter(x => SCOPE.chapters.includes(x.q.chapter || '未分类')); }
+  if(SCOPE.scopeMode === 'type' && SCOPE.types.length){ pool = pool.filter(x => SCOPE.types.includes(x.q.type)); }
   const max = pool.length; SCOPE.maxExam = max;
   const rangeEl = document.getElementById('scope-exam-range'); const numEl = document.getElementById('scope-exam-num'); const hintEl = document.getElementById('scope-exam-hint');
   if(max <= 0){ rangeEl.disabled = true; numEl.disabled = true; SCOPE.examCount = 0; hintEl.textContent = '无可判分题'; return; }
@@ -2130,14 +2299,39 @@ function updateExamRange(){
 }
 function onExamRangeInput(v){ SCOPE.examCount = parseInt(v); document.getElementById('scope-exam-num').value = v; }
 function onExamNumInput(v){ let n = parseInt(v); if(isNaN(n)) n = 1; const lo = parseInt(document.getElementById('scope-exam-range').min), hi = parseInt(document.getElementById('scope-exam-range').max); n = Math.max(lo, Math.min(hi, n)); SCOPE.examCount = n; document.getElementById('scope-exam-range').value = n; }
+
 function confirmScope(){
   const bank = DB.banks.find(b => b.id === SCOPE.bankId); if(!bank){ closeScopeDialog(); return; }
   const useChapter = SCOPE.scopeMode === 'chapter';
+  const useType = SCOPE.scopeMode === 'type';
   if(useChapter && SCOPE.chapters.length === 0){ toast('请至少选择一个章节'); return; }
+  if(useType && SCOPE.types.length === 0){ toast('请至少选择一个题型'); return; }
   const chapters = useChapter ? [...SCOPE.chapters] : null;
-  if(SCOPE.type === 'quiz'){ const s = Math.max(1, parseInt(document.getElementById('scope-start').value)||1); closeScopeDialog(); startQuiz(SCOPE.bankId, SCOPE.mode, { chapters, startNum: s }); }
-  else if(SCOPE.type === 'recall'){ const s = Math.max(1, parseInt(document.getElementById('scope-start').value)||1); closeScopeDialog(); startRecall(SCOPE.bankId, { chapters, startNum: s }); }
-  else if(SCOPE.type === 'exam'){ if(SCOPE.examCount < 1){ toast('无可用题'); return; } closeScopeDialog(); startExam(SCOPE.bankId, { chapters, count: SCOPE.examCount }); }
+  const types = useType ? [...SCOPE.types] : null;
+
+  if(SCOPE.type === 'quiz'){
+    const s = Math.max(1, parseInt(document.getElementById('scope-start').value)||1);
+    closeScopeDialog();
+    startQuiz(SCOPE.bankId, SCOPE.mode, { chapters, types, startNum: s });
+  }
+  else if(SCOPE.type === 'recall'){
+    const s = Math.max(1, parseInt(document.getElementById('scope-start').value)||1);
+    closeScopeDialog();
+    startRecall(SCOPE.bankId, { chapters, types, startNum: s });
+  }
+  else if(SCOPE.type === 'exam'){
+    let structure = null;
+    let count = SCOPE.examCount;
+    if (SCOPE.examMode === 'custom') {
+      const valid = Object.values(SCOPE.examStructure).reduce((a, b) => a + b, 0);
+      if (valid < 1) { toast('请至少设置一道题'); return; }
+      structure = { ...SCOPE.examStructure };
+      count = valid;
+    }
+    if(count < 1){ toast('无可用题'); return; }
+    closeScopeDialog();
+    startExam(SCOPE.bankId, { chapters, types, count, structure });
+  }
 }
 
 let SHEET = { type: 'quiz' };
@@ -2216,6 +2410,7 @@ function startQuiz(bankId, mode, opts){
   else if(mode === 'review') list = list.filter(i => { const p=peekProg(bank,bank.questions[i].id); return isDue(p); });
   else if(mode === 'chapter') list = list.filter(i => (bank.questions[i].chapter||'未分类') === opts.chapterName);
   if(opts.chapters && opts.chapters.length) list = list.filter(i => opts.chapters.includes(bank.questions[i].chapter||'未分类'));
+  if(opts.types && opts.types.length) list = list.filter(i => opts.types.includes(bank.questions[i].type));
   if(list.length === 0){ toast('没有符合条件的题目'); return; }
   if(S.timerId) clearInterval(S.timerId);
   let startPos = (opts.startNum && opts.startNum > 1) ? Math.min(opts.startNum - 1, list.length - 1) : 0;
@@ -2310,12 +2505,28 @@ function startRecall(bankId, opts){
   if(!bank) return;
   let list = bank.questions.map((_, i)=>i);
   if(opts.chapters && opts.chapters.length) list = list.filter(i => opts.chapters.includes(bank.questions[i].chapter||'未分类'));
+  if(opts.types && opts.types.length) list = list.filter(i => opts.types.includes(bank.questions[i].type));
   if(list.length === 0){ toast('无题目'); return; }
-  R = { bank, list, pos: (opts.startNum&&opts.startNum>1)?Math.min(opts.startNum-1, list.length-1):0, showAnswer:true };
+
+  let startPos = 0;
+  if (opts.startNum && opts.startNum > 1) {
+    startPos = Math.min(opts.startNum - 1, list.length - 1);
+  } else if (bank.recallLastQid) {
+    const idx = list.findIndex(i => bank.questions[i].id === bank.recallLastQid);
+    if (idx >= 0) startPos = idx;
+  }
+
+  R = { bank, list, pos: startPos, showAnswer:true };
   document.getElementById('btn-toggle-answer').textContent='隐藏答案'; showPage('page-recall'); renderRecall();
 }
 function renderRecall(){
   const q = R.bank.questions[R.list[R.pos]]; const p = getProg(R.bank, q.id);
+
+  if (R.bank.recallLastQid !== q.id) {
+    R.bank.recallLastQid = q.id;
+    markBankDirty(R.bank.id);
+    saveLocalData();
+  }
 
   if (!p.recallViewed) {
     p.recallViewed = true;
@@ -2349,7 +2560,23 @@ function toggleFavRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=get
 function exitRecall(){ if(R.bank) maybePromptCloudUpload(R.bank.id); R.bank=null; goHome(); }
 
 let E = null;
-function pickExamQuestions(pool, target){
+function pickExamQuestions(pool, target, structure){
+  if (structure && Object.keys(structure).length > 0) {
+    const byType = {}; pool.forEach(x => { (byType[x.q.type] = byType[x.q.type] || []).push(x); });
+    const picks = [];
+    Object.keys(structure).forEach(t => {
+      const want = structure[t] || 0;
+      if (want <= 0) return;
+      const avail = byType[t] || [];
+      const arr = [...avail];
+      shuffle(arr);
+      const got = Math.min(want, arr.length);
+      picks.push(...arr.slice(0, got));
+    });
+    shuffle(picks);
+    return picks.slice(0, target).map(x => x.i);
+  }
+
   const byType = {}; pool.forEach(x => { (byType[x.q.type] = byType[x.q.type] || []).push(x); });
   const total = pool.length; const picks = [];
   Object.keys(byType).forEach(t => {
@@ -2374,9 +2601,19 @@ function startExam(bankId, opts){
   if(!bank) return;
   let pool = bank.questions.map((q, i) => ({ q, i })).filter(x => x.q.type !== 'essay');
   if(opts.chapters && opts.chapters.length) pool = pool.filter(x => opts.chapters.includes(x.q.chapter||'未分类'));
+  if(opts.types && opts.types.length) pool = pool.filter(x => opts.types.includes(x.q.type));
   if(pool.length < 1){ toast('无可判分题'); return; }
-  let target = Math.max(1, Math.min(opts.count || 30, pool.length));
-  const list = pickExamQuestions(pool, target);
+
+  let target;
+  const structure = opts.structure || null;
+  if (structure) {
+    target = Object.values(structure).reduce((a, b) => a + b, 0);
+    if (target < 1) { toast('无可用题'); return; }
+  } else {
+    target = Math.max(1, Math.min(opts.count || 30, pool.length));
+  }
+
+  const list = pickExamQuestions(pool, target, structure);
   const minutes = Math.max(10, Math.min(120, Math.round(list.length * 1.2)));
   E = { bank, list, pos:0, answers:{}, startTime:Date.now(), deadline:Date.now()+minutes*60000, duration:minutes*60000, timerId:null, submitted:false, usedSecs:0 };
   showPage('page-exam'); renderExam();
@@ -2434,7 +2671,7 @@ function examPick(key){
 }
 function examNext(){ if(E.pos<E.list.length-1){ E.pos++; renderExam(); window.scrollTo(0,0); } }
 function examPrev(){ if(E.pos>0){ E.pos--; renderExam(); window.scrollTo(0,0); } }
-function exitExam(){ if(!E)return; if(!E.submitted&&!confirm('退出不保存成绩'))return; clearInterval(E.timerId); E=null; goHome(); }
+function exitExam(){ if(!E)return; if(!E.submitted&&!confirm('退出不保存成绩'))return; clearInterval(E.timerId); const bid = E.bank ? E.bank.id : null; E=null; if(bid) maybePromptCloudUpload(bid); goHome(); }
 function submitExam(auto){
   if(!E||E.submitted)return;
   if(!auto&&!confirm('确定交卷？'))return;
@@ -2575,11 +2812,12 @@ const SAMPLE_BANK = {
   ]
 };
 
-/* 结束/退出时提示上传云端 */
+/* 结束/退出时提示上传云端（仅当有未上传修改时） */
 function maybePromptCloudUpload(bankId) {
   if (!bankId || CURRENT_USER.role === 'guest') return;
   const bank = DB.banks.find(b => b.id === bankId);
   if (!bank || !bank.isCloud) return;
+  if (!bank.cloudDirty) return;
   const modal = document.getElementById('cloud-upload-prompt-modal');
   if (!modal || modal.classList.contains('show')) return;
 
