@@ -263,6 +263,13 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .exam-history b{color:#4f6ef7}
 .katex{font-size:1em}
 
+.btn, .icon-btn, .sheet-cell, .chapter-chip, .chip, .edit-view-btn, .scope-tab, .fav-btn, .mark-btn {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
 @media(max-width:520px){main{padding:14px}.bank-stats{gap:6px}.stat{padding:8px 4px}.stat b{font-size:15px}.q-stem{font-size:15.5px}.bank-actions .btn{font-size:12.5px;padding:6px 10px}.chapter-item{flex-wrap:wrap}.chapter-state{min-width:auto}}
 </style>
 </head>
@@ -1263,7 +1270,7 @@ async function saveAllQuestionsEdit() {
   } else {
     toast('修改已保存！如需备份请点击题库右上角上传。');
   }
-  renderEditQuestionsList();
+  goHome();
 }
 
 function showGlobalProgress(title) {
@@ -2237,8 +2244,18 @@ function renderSheet(){
   } else {
     bank = S.bank; list = S.list; pos = S.pos;
     getState = (i) => {
-      const p = peekProg(bank, bank.questions[list[i]].id);
-      return { done: !!(p && p.last), right: !!(p && p.last === 'right'), wrong: !!(p && p.last === 'wrong'), fav: !!(p && p.fav), marked: !!(p && p.marked) };
+      const q = bank.questions[list[i]];
+      const rec = S.records && S.records[q.id];
+      const p = peekProg(bank, q.id);
+      const recSubmitted = rec && rec.submitted;
+      const recCorrect = rec ? rec.correct : null;
+      return {
+        done: !!(recSubmitted || (p && p.last)),
+        right: !!(recSubmitted ? recCorrect === true : (p && p.last === 'right')),
+        wrong: !!(recSubmitted ? recCorrect === false : (p && p.last === 'wrong')),
+        fav: !!(p && p.fav),
+        marked: !!(p && p.marked)
+      };
     };
     hint = '练习模式 · 共 ' + list.length + ' 题';
     legend = `<span><i class="dot cur"></i>当前</span><span><i class="dot done"></i>已答</span><span><i class="dot right"></i>正确</span><span><i class="dot wrong"></i>错误</span><span>❓标记疑问</span>`;
@@ -2271,11 +2288,17 @@ function renderSheet(){
 function jumpSheet(i){
   if(SHEET.type === 'recall'){ R.pos = Math.max(0, Math.min(R.list.length-1, i)); closeSheet(); renderRecall(); }
   else if(SHEET.type === 'exam'){ E.pos = Math.max(0, Math.min(E.list.length-1, i)); closeSheet(); renderExam(); }
-  else{ S.pos = Math.max(0, Math.min(S.list.length-1, i)); resetQState(); closeSheet(); renderQuiz(); }
+  else{
+    saveCurrentQState();
+    S.pos = Math.max(0, Math.min(S.list.length-1, i));
+    restoreQState();
+    closeSheet();
+    renderQuiz();
+  }
   window.scrollTo(0,0);
 }
 
-let S = { bank:null, list:[], pos:0, sel:[], submitted:false, correct:null, pendingSelf:false, textInput:{}, stats:{right:0,wrong:0}, startTime:0, timerId:null, mode:'seq' };
+let S = { bank:null, list:[], pos:0, sel:[], submitted:false, correct:null, pendingSelf:false, textInput:{}, stats:{right:0,wrong:0}, startTime:0, timerId:null, mode:'seq', records:{} };
 function curQ(){ return S.bank ? S.bank.questions[S.list[S.pos]] : null; }
 
 function startQuiz(bankId, mode, opts){
@@ -2298,13 +2321,42 @@ function startQuiz(bankId, mode, opts){
   if(list.length === 0){ toast('没有符合条件的题目'); return; }
   if(S.timerId) clearInterval(S.timerId);
   let startPos = (opts.startNum && opts.startNum > 1) ? Math.min(opts.startNum - 1, list.length - 1) : 0;
-  S = { bank, list, pos:startPos, sel:[], submitted:false, correct:null, pendingSelf:false, textInput:{}, stats:{right:0,wrong:0}, startTime:Date.now(), timerId:null, mode };
+  S = { bank, list, pos:startPos, sel:[], submitted:false, correct:null, pendingSelf:false, textInput:{}, stats:{right:0,wrong:0}, startTime:Date.now(), timerId:null, mode, records:{} };
   S.timerId = setInterval(()=>{ const el=document.getElementById('q-timer'); if(el) el.textContent=fmtTime(Math.floor((Date.now()-S.startTime)/1000)); }, 1000);
   document.getElementById('q-timer').textContent = '00:00'; showPage('page-quiz'); renderQuiz();
   if(startPos > 0) toast('从第 ' + (startPos + 1) + ' 题开始');
 }
 function startChapterQuiz(bankId, name){ if(requireAuth('章节练习', false)) startQuiz(bankId, 'chapter', { chapterName: name }); }
-function resetQState(){ S.sel=[]; S.submitted=false; S.correct=null; S.pendingSelf=false; }
+
+function saveCurrentQState() {
+  const q = curQ();
+  if (!q || !S.records) return;
+  S.records[q.id] = {
+    sel: [...S.sel],
+    submitted: S.submitted,
+    correct: S.correct,
+    pendingSelf: S.pendingSelf,
+    textInput: S.textInput[q.id] || ''
+  };
+}
+function restoreQState() {
+  const q = curQ();
+  if (!q) { S.sel=[]; S.submitted=false; S.correct=null; S.pendingSelf=false; return; }
+  const rec = S.records ? S.records[q.id] : null;
+  if (rec) {
+    S.sel = rec.sel ? [...rec.sel] : [];
+    S.submitted = !!rec.submitted;
+    S.correct = rec.correct;
+    S.pendingSelf = !!rec.pendingSelf;
+    S.textInput[q.id] = rec.textInput || '';
+  } else {
+    S.sel = [];
+    S.submitted = false;
+    S.correct = null;
+    S.pendingSelf = false;
+  }
+}
+function resetQState(){ restoreQState(); }
 
 function renderQuiz(){
   const q = curQ(); if(!q) return; const p = getProg(S.bank, q.id);
@@ -2362,33 +2414,90 @@ function mainAction(){
   } else nextQuestion();
 }
 function finishAnswer(ok){
-  const q=curQ(); S.submitted=true; S.correct=ok; const p=getProg(S.bank,q.id);
+  const q=curQ();
+  const p=getProg(S.bank,q.id);
+  const prev = S.records && S.records[q.id];
+  if (prev && prev.submitted && prev.correct !== null) {
+    if (prev.correct === true) { p.right = Math.max(0, p.right - 1); S.stats.right = Math.max(0, S.stats.right - 1); }
+    else if (prev.correct === false) { p.wrong = Math.max(0, p.wrong - 1); S.stats.wrong = Math.max(0, S.stats.wrong - 1); }
+  }
   if(ok){p.right++;S.stats.right++;} else {p.wrong++;S.stats.wrong++;}
-  p.last=ok?'right':'wrong'; if(ok)p.errorType=null; updateSchedule(p,ok);
-  markBankDirty(S.bank.id); saveLocalData(); renderQuiz();
+  p.last=ok?'right':'wrong';
+  if(ok)p.errorType=null;
+  updateSchedule(p,ok);
+  S.submitted=true;
+  S.correct=ok;
+  if (S.records) {
+    S.records[q.id] = {
+      sel: [...S.sel],
+      submitted: true,
+      correct: ok,
+      pendingSelf: false,
+      textInput: S.textInput[q.id] || ''
+    };
+  }
+  markBankDirty(S.bank.id);
+  saveLocalData();
+  renderQuiz();
 }
 function selfGrade(ok){
-  const q=curQ(); S.pendingSelf=false; S.correct=ok; const p=getProg(S.bank,q.id);
+  const q=curQ();
+  const p=getProg(S.bank,q.id);
+  const prev = S.records && S.records[q.id];
+  if (prev && prev.submitted && prev.correct !== null) {
+    if (prev.correct === true) { p.right = Math.max(0, p.right - 1); S.stats.right = Math.max(0, S.stats.right - 1); }
+    else if (prev.correct === false) { p.wrong = Math.max(0, p.wrong - 1); S.stats.wrong = Math.max(0, S.stats.wrong - 1); }
+  }
+  S.pendingSelf=false;
+  S.correct=ok;
   if(ok){p.right++;S.stats.right++;}else{p.wrong++;S.stats.wrong++;}
-  p.last=ok?'right':'wrong'; updateSchedule(p,ok);
-  markBankDirty(S.bank.id); saveLocalData(); renderQuiz();
+  p.last=ok?'right':'wrong';
+  updateSchedule(p,ok);
+  if (S.records) {
+    S.records[q.id] = {
+      sel: [...S.sel],
+      submitted: true,
+      correct: ok,
+      pendingSelf: false,
+      textInput: S.textInput[q.id] || ''
+    };
+  }
+  markBankDirty(S.bank.id);
+  saveLocalData();
+  renderQuiz();
 }
-function nextQuestion(){ if(S.pos>=S.list.length-1){finishQuiz();return;} S.pos++; resetQState(); renderQuiz(); }
-function prevQuestion(){ if(S.pos===0)return; S.pos--; resetQState(); renderQuiz(); }
+function nextQuestion(){
+  if(S.pos>=S.list.length-1){finishQuiz();return;}
+  saveCurrentQState();
+  S.pos++;
+  restoreQState();
+  renderQuiz();
+}
+function prevQuestion(){
+  if(S.pos===0)return;
+  saveCurrentQState();
+  S.pos--;
+  restoreQState();
+  renderQuiz();
+}
 function skipQuestion(){
   if (S.submitted) return;
   if (S.pos >= S.list.length - 1) { finishQuiz(); return; }
-  S.pos++; resetQState(); renderQuiz();
+  saveCurrentQState();
+  S.pos++;
+  restoreQState();
+  renderQuiz();
 }
-function exitQuiz(){ if(!confirm('确定退出？'))return; if(S.bank) maybePromptCloudUpload(S.bank.id); goHome(); }
+function exitQuiz(){ if(!confirm('确定退出？'))return; goHome(); }
 function finishQuiz(){
   if(S.timerId){clearInterval(S.timerId);S.timerId=null;}
   const usedSecs = Math.floor((Date.now() - S.startTime) / 1000);
-  const rate = S.list.length ? Math.round(S.stats.right / S.list.length * 100) : 0;
-  const skipped = S.list.length - S.stats.right - S.stats.wrong;
-  document.getElementById('result-content').innerHTML = `<div class="result-card"><div class="result-emoji">💪</div><div class="result-score">${rate}<span>%</span></div><div class="result-sub">正确率</div><div class="result-stats"><div><b>${S.stats.right}</b><span>答对</span></div><div><b>${S.stats.wrong}</b><span>答错</span></div><div><b>${skipped}</b><span>跳过</span></div><div><b>${fmtTime(usedSecs)}</b><span>用时</span></div></div><div class="result-actions"><button class="btn btn-primary" onclick="restartWrong()" ${S.stats.wrong?'':'disabled'}>错题重做</button><button class="btn" onclick="goHome()">返回首页</button></div></div>`;
+  const right = S.stats.right;
+  const wrong = S.stats.wrong;
+  const skipped = Math.max(0, S.list.length - right - wrong);
+  const rate = S.list.length ? Math.round(right / S.list.length * 100) : 0;
+  document.getElementById('result-content').innerHTML = `<div class="result-card"><div class="result-emoji">💪</div><div class="result-score">${rate}<span>%</span></div><div class="result-sub">正确率</div><div class="result-stats"><div><b>${right}</b><span>答对</span></div><div><b>${wrong}</b><span>答错</span></div><div><b>${skipped}</b><span>跳过</span></div><div><b>${fmtTime(usedSecs)}</b><span>用时</span></div></div><div class="result-actions"><button class="btn btn-primary" onclick="restartWrong()" ${wrong?'':'disabled'}>错题重做</button><button class="btn" onclick="goHome()">返回首页</button></div></div>`;
   showPage('page-result');
-  if(S.bank) maybePromptCloudUpload(S.bank.id);
 }
 function restartWrong(){ if(S.bank) startQuiz(S.bank.id,'wrong'); }
 
@@ -2447,7 +2556,7 @@ function recallPrev(){ if(R.pos===0)return; R.pos--; renderRecall(); }
 function toggleRecallAnswer(){ R.showAnswer=!R.showAnswer; document.getElementById('btn-toggle-answer').textContent=R.showAnswer?'隐藏答案':'显示答案'; renderRecall(); }
 function toggleFavRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=getProg(R.bank,q.id); p.fav=!p.fav; markBankDirty(R.bank.id); saveLocalData(); renderRecall(); }
 function toggleMarkRecall(){ const q=R.bank.questions[R.list[R.pos]]; const p=getProg(R.bank,q.id); p.marked=!p.marked; markBankDirty(R.bank.id); saveLocalData(); renderRecall(); toast(p.marked?'已标记疑问':'已取消标记'); }
-function exitRecall(){ if(R.bank) maybePromptCloudUpload(R.bank.id); R.bank=null; goHome(); }
+function exitRecall(){ R.bank=null; goHome(); }
 
 let E = null;
 
@@ -2572,7 +2681,7 @@ function examPick(key){
 }
 function examNext(){ if(E.pos<E.list.length-1){ E.pos++; renderExam(); window.scrollTo(0,0); } }
 function examPrev(){ if(E.pos>0){ E.pos--; renderExam(); window.scrollTo(0,0); } }
-function exitExam(){ if(!E)return; if(!E.submitted&&!confirm('退出不保存成绩'))return; clearInterval(E.timerId); const bid = E.bank ? E.bank.id : null; E=null; if(bid) maybePromptCloudUpload(bid); goHome(); }
+function exitExam(){ if(!E)return; if(!E.submitted&&!confirm('退出不保存成绩'))return; clearInterval(E.timerId); E=null; goHome(); }
 function submitExam(auto){
   if(!E||E.submitted)return;
   if(!auto&&!confirm('确定交卷？'))return;
@@ -2602,7 +2711,6 @@ function submitExam(auto){
   if (E.bank.examHistory.length > 20) E.bank.examHistory = E.bank.examHistory.slice(-20);
   saveLocalData();
   renderExamResult({right,wrong,blank,details,chapterMap,auto});
-  if(E && E.bank) maybePromptCloudUpload(E.bank.id);
 }
 function renderExamResult(data){
   const {right,wrong,blank,details,chapterMap,auto}=data;
