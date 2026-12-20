@@ -1069,7 +1069,8 @@ async function adminDeleteVerify(email) {
 }
 
 function copyVerifyTemplate(name, code) {
-  const text = `亲爱的${name}同学，你好：
+  const safeName = (name && String(name).trim()) ? String(name).trim() : '同学';
+  const text = `亲爱的${safeName}同学，你好：
 
 我们收到了你注册「期末刷题系统」的申请。你的专属验证码如下：
 
@@ -1684,7 +1685,8 @@ async function openAdminPanel() {
       else tbodyVerify.innerHTML = data.verifyQueue.map(q => {
         const t = new Date(q.time);
         const timeStr = `${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-        const displayName = q.username || '同学';
+        const rawName = (q.username || '').trim();
+        const displayName = (rawName && rawName !== q.email) ? rawName : '同学';
         return `<tr>
           <td>${esc(q.email)}</td>
           <td style="font-weight:700; color:#4f6ef7; font-size:16px;">${q.code}</td>
@@ -2117,14 +2119,14 @@ function setExamMode(mode) {
 function renderExamStructure() {
   const bank = DB.banks.find(b => b.id === SCOPE.bankId);
   if (!bank) return;
-  let pool = bank.questions.filter(q => q.type !== 'essay');
+  let pool = bank.questions;
   if (SCOPE.scopeMode === 'chapter' && SCOPE.chapters.length) pool = pool.filter(q => SCOPE.chapters.includes(q.chapter || '未分类'));
   if (SCOPE.scopeMode === 'type' && SCOPE.types.length) pool = pool.filter(q => SCOPE.types.includes(q.type));
   const byType = {};
   pool.forEach(q => { byType[q.type] = (byType[q.type] || 0) + 1; });
   const box = document.getElementById('scope-exam-structure');
   if (!box) return;
-  const rows = ['single', 'multiple', 'judge', 'fill'].filter(t => byType[t] > 0).map(t => {
+  const rows = ['single', 'multiple', 'judge', 'fill', 'essay'].filter(t => byType[t] > 0).map(t => {
     const avail = byType[t];
     const cur = SCOPE.examStructure[t] || 0;
     return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -2145,12 +2147,12 @@ function onExamStructureInput(type, val) {
 function updateExamRange(){
   if(SCOPE.type !== 'exam') return;
   const bank = DB.banks.find(b => b.id === SCOPE.bankId); if(!bank) return;
-  let pool = bank.questions.map((q, i) => ({ q, i })).filter(x => x.q.type !== 'essay');
+  let pool = bank.questions.map((q, i) => ({ q, i }));
   if(SCOPE.scopeMode === 'chapter' && SCOPE.chapters.length){ pool = pool.filter(x => SCOPE.chapters.includes(x.q.chapter || '未分类')); }
   if(SCOPE.scopeMode === 'type' && SCOPE.types.length){ pool = pool.filter(x => SCOPE.types.includes(x.q.type)); }
   const max = pool.length; SCOPE.maxExam = max;
   const rangeEl = document.getElementById('scope-exam-range'); const numEl = document.getElementById('scope-exam-num'); const hintEl = document.getElementById('scope-exam-hint');
-  if(max <= 0){ rangeEl.disabled = true; numEl.disabled = true; SCOPE.examCount = 0; hintEl.textContent = '无可判分题'; return; }
+  if(max <= 0){ rangeEl.disabled = true; numEl.disabled = true; SCOPE.examCount = 0; hintEl.textContent = '无可抽题'; return; }
   let lo = max <= 30 ? max : 30;
   let hi = max <= 30 ? max : Math.min(300, max);
   rangeEl.disabled = lo === hi; numEl.disabled = lo === hi;
@@ -2605,10 +2607,10 @@ function startExam(bankId, opts){
   const isDemo = bank.name.includes('示例') || bank.name.includes('计算机网络');
   if(!requireAuth('模拟考', isDemo)) return;
   opts = opts || {};
-  let pool = bank.questions.map((q, i) => ({ q, i })).filter(x => x.q.type !== 'essay');
+  let pool = bank.questions.map((q, i) => ({ q, i }));
   if(opts.chapters && opts.chapters.length) pool = pool.filter(x => opts.chapters.includes(x.q.chapter||'未分类'));
   if(opts.types && opts.types.length) pool = pool.filter(x => opts.types.includes(x.q.type));
-  if(pool.length < 1){ toast('无可判分题'); return; }
+  if(pool.length < 1){ toast('无可抽题'); return; }
   let target;
   const structure = opts.structure || null;
   if (structure) {
@@ -2643,7 +2645,7 @@ function renderExam(){
   document.getElementById('exam-index').textContent=E.pos+1; document.getElementById('exam-total').textContent=E.list.length;
   document.getElementById('exam-progress').style.width = ((E.pos+1)/E.list.length*100)+'%';
   let body = `<div class="q-card"><div class="q-meta"><span class="badge">${TYPE_LABEL[q.type]||'题目'}</span>${q.chapter?`<span class="badge badge-gray">${esc(q.chapter)}</span>`:''}</div><div class="q-stem">${renderRich(q.stem)}</div>`;
-  if(q.type==='fill'){
+  if(q.type==='fill' || q.type==='essay'){
     body += `<textarea class="fill-input" oninput="E.answers['${q.id}']=[this.value]">${esc((E.answers[q.id]||[''])[0])}</textarea>`;
   } else {
     body += `<div class="options">` + q.options.map(o=>`<div class="option ${sel.includes(o.key)?'selected':''}" onclick="examPick('${esc(o.key)}')"><span class="opt-key">${esc(o.key)}</span><span class="opt-text">${renderRich(o.text)}</span></div>`).join('') + `</div>`;
@@ -2665,7 +2667,7 @@ function renderExamOverview(){
     const answered = a.length && String(a[0] || '').trim();
     let ansText = '';
     if(answered){
-      if(q.type === 'fill') ansText = String(a[0]);
+      if(q.type === 'fill' || q.type === 'essay') ansText = String(a[0]);
       else ansText = a.map(k => { const o = q.options.find(x => x.key === k); return o ? (k + '. ' + o.text) : k; }).join('  ');
     }
     return `<div class="exam-ov-item" onclick="jumpExamTo(${idx})"><div class="ov-top"><span class="ov-no">第 ${idx + 1} 题</span><span class="badge badge-gray">${TYPE_LABEL[q.type] || '题目'}</span><span class="ov-status ${answered ? 'ok' : 'blank'}">${answered ? '已作答' : '未作答'}</span>${q.chapter ? `<span class="muted" style="font-size:12px">${esc(q.chapter)}</span>` : ''}</div><div class="ov-stem">${renderRich(q.stem)}</div>${answered ? `<div class="ov-ans">你的答案：${renderRich(ansText)}</div>` : ''}</div>`;
@@ -2689,10 +2691,20 @@ function submitExam(auto){
   let right=0,wrong=0,blank=0; const details=[]; const chapterMap={};
   E.list.forEach(i=>{
     const q=E.bank.questions[i]; const ua=E.answers[q.id]||[];
-    const isBlank=!ua.length||!String(ua[0]||'').trim(); let ok=false;
-    if(!isBlank) ok=!!checkAnswer(q,ua);
-    if(isBlank) blank++; else if(ok) right++; else wrong++;
-    if(!isBlank){
+    const isBlank=!ua.length||!String(ua[0]||'').trim();
+    const isEssay = q.type === 'essay';
+    let ok=false;
+    if(isBlank){
+      blank++;
+    } else if(isEssay){
+      ok = true;
+      right++;
+      const p=getProg(E.bank,q.id);
+      p.right++; p.last='right'; p.errorType=null;
+      updateSchedule(p,true);
+    } else {
+      ok = !!checkAnswer(q,ua);
+      if(ok) right++; else wrong++;
       const p=getProg(E.bank,q.id);
       if(ok){p.right++;p.last='right';p.errorType=null;}else{p.wrong++;p.last='wrong';}
       updateSchedule(p,ok);
@@ -2701,7 +2713,7 @@ function submitExam(auto){
     if(!chapterMap[ch]) chapterMap[ch]={total:0,right:0,wrong:0,blank:0};
     chapterMap[ch].total++;
     if(isBlank) chapterMap[ch].blank++; else if(ok) chapterMap[ch].right++; else chapterMap[ch].wrong++;
-    details.push({q,ua,ok,isBlank});
+    details.push({q,ua,ok,isBlank,isEssay});
   });
   markBankDirty(E.bank.id);
   const total = right + wrong + blank;
@@ -2726,11 +2738,14 @@ function renderExamResult(data){
   const weak=Object.keys(chapterMap).map(ch=>({ch,s:chapterMap[ch]})).filter(x=>x.s.total&&(x.s.right/x.s.total)<0.6).sort((a,b)=>(a.s.right/a.s.total)-(b.s.right/b.s.total));
   const reviewItems=details.map((d,idx)=>{
     const q=d.q;
-    const status=d.isBlank?'— 未作答':(d.ok?'✓ 正确':'✗ 错误');
-    const color=d.isBlank?'#8a92a6':(d.ok?'#16a34a':'#dc2626');
+    const isEssay = d.isEssay || q.type === 'essay';
+    const status = d.isBlank ? '— 未作答'
+      : isEssay ? '✓ 已作答（主观题）'
+      : (d.ok ? '✓ 正确' : '✗ 错误');
+    const color = d.isBlank ? '#8a92a6' : isEssay ? '#15803d' : (d.ok ? '#16a34a' : '#dc2626');
     let ua='';
     if(d.isBlank) ua='（未作答）';
-    else if(q.type==='fill') ua=String(d.ua[0]||'');
+    else if(q.type==='fill' || q.type==='essay') ua=String(d.ua[0]||'');
     else ua=d.ua.map(k=>{const o=q.options.find(x=>x.key===k);return o?(k+'. '+o.text):k;}).join('  ');
     return `<details class="review-item"><summary><span style="color:${color};font-weight:700">${status}</span><span>第 ${idx+1} 题 · ${TYPE_LABEL[q.type]||'题目'}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">${esc((q.stem||'').slice(0,22))}${q.stem.length>22?'…':''}</span></summary><div class="review-body"><div class="stem">${renderRich(q.stem)}</div><div class="line"><b>你的答案：</b>${renderRich(ua)}</div><div class="line"><b>正确答案：</b>${renderRich(answerDisplay(q))}</div>${q.explanation?`<div class="line"><b>解析：</b>${renderRich(q.explanation)}</div>`:''}${q.source==='ai'?`<div class="ai-note">⚠️本题答案由AI生成，仅供参考，请以教材/老师讲解为准</div>`:''}</div></details>`;
   }).join('');
