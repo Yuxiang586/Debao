@@ -172,7 +172,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
 .chapter-state{font-size:12.5px;font-weight:600;flex:none;text-align:center;min-width:60px}
 
 .edit-q-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid #e6e8f0;transition:box-shadow .3s;}
-.edit-q-header{font-weight:600;font-size:14.5px;color:#1f2430;margin-bottom:12px;display:flex;justify-content:space-between;}
+.edit-q-header{font-weight:600;font-size:14.5px;color:#1f2430;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .edit-label{display:block;font-size:12.5px;color:#8a92a6;margin:10px 0 6px;}
 .edit-input{width:100%;padding:10px;border:1px solid #e6e8f0;border-radius:8px;font-family:inherit;font-size:14px;outline:none;}
 .edit-input:focus{border-color:#4f6ef7;}
@@ -290,7 +290,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
         <div style="padding:10px 16px; cursor:pointer; font-size:14px;" onclick="doLogout()">退出登录</div>
       </div>
     </div>
-    <button class="btn btn-primary" id="btn-admin-import" onclick="goImport()">+ 导入题库</button>
+    <button class="btn btn-primary" id="btn-admin-import" onclick="openCreateBankModal()">+ 创建题库</button>
   </header>
   <main>
     <div class="home-toolbar">
@@ -309,6 +309,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   </header>
   <main>
     <div class="edit-toolbar" id="edit-toolbar">
+      <button class="btn" style="background:#eef2ff;color:#4f6ef7;border-color:#c3cdf5;" onclick="addNewQuestion()">+ 新增题目</button>
       <button class="btn edit-view-btn active" onclick="setEditView('all')">全览</button>
       <button class="btn edit-view-btn" onclick="setEditView('single')">单题查看</button>
       <select id="edit-filter-chapter" class="num-input" style="flex:1; width:auto; min-width:140px;" onchange="filterEditQuestions()">
@@ -618,6 +619,42 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <div class="modal-footer">
       <button class="btn" onclick="closeEditBankModal()">取消</button>
       <button class="btn btn-primary" onclick="saveBankName()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="create-bank-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">选择创建方式</div>
+    <div class="modal-body" style="padding:20px 24px">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <button class="btn" style="padding:16px;font-size:15px;text-align:left;display:block;" onclick="chooseCreate('import')">
+          <b style="display:block;margin-bottom:4px;">📥 导入已有题库</b>
+          <span class="muted" style="font-size:12.5px;font-weight:400;">粘贴 AI 生成的 JSON 或上传 .json 文件，快速导入现成题库</span>
+        </button>
+        <button class="btn" style="padding:16px;font-size:15px;text-align:left;display:block;" onclick="chooseCreate('empty')">
+          <b style="display:block;margin-bottom:4px;">🆕 新建空白题库</b>
+          <span class="muted" style="font-size:12.5px;font-weight:400;">填写名称后进入编辑页，逐题添加题目</span>
+        </button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeCreateBankModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="new-bank-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">新建空白题库</div>
+    <div class="modal-body" style="padding:20px 24px">
+      <input type="text" id="new-bank-name" class="login-input" placeholder="题库名称（必填，例如：高等数学期末题库）">
+      <input type="text" id="new-bank-subject" class="login-input" placeholder="所属学科（可选）">
+      <div id="new-bank-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeNewBankModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmCreateEmptyBank()">创建并开始出题</button>
     </div>
   </div>
 </div>
@@ -1087,6 +1124,52 @@ function copyVerifyTemplate(name, code) {
   } else { fallbackCopy(text); }
 }
 
+function openCreateBankModal() {
+  document.getElementById('create-bank-modal').classList.add('show');
+}
+function closeCreateBankModal() {
+  document.getElementById('create-bank-modal').classList.remove('show');
+}
+function chooseCreate(mode) {
+  closeCreateBankModal();
+  if (mode === 'import') {
+    goImport();
+  } else if (mode === 'empty') {
+    if (CURRENT_USER.role === 'guest' && DB.banks.length >= 1) {
+      requireAuth('创建更多题库'); return;
+    }
+    document.getElementById('new-bank-name').value = '';
+    document.getElementById('new-bank-subject').value = '';
+    document.getElementById('new-bank-msg').textContent = '';
+    document.getElementById('new-bank-modal').classList.add('show');
+  }
+}
+function closeNewBankModal() {
+  document.getElementById('new-bank-modal').classList.remove('show');
+}
+function confirmCreateEmptyBank() {
+  const name = document.getElementById('new-bank-name').value.trim();
+  const subject = document.getElementById('new-bank-subject').value.trim();
+  const msg = document.getElementById('new-bank-msg');
+  if (!name) { msg.textContent = '请输入题库名称'; return; }
+  const bankId = uid();
+  const bank = {
+    id: bankId,
+    name: name.slice(0, 60),
+    subject: subject.slice(0, 30),
+    createdAt: Date.now(),
+    questions: [],
+    progress: {},
+    isCloud: false
+  };
+  DB.banks.push(bank);
+  saveLocalData();
+  closeNewBankModal();
+  renderBankList();
+  toast('已创建空白题库，开始添加题目吧');
+  openEditQuestionsPage(bankId);
+}
+
 function openEditQuestionsPage(bankId) {
   editingBankId = bankId;
   const bank = DB.banks.find(x => x.id === bankId);
@@ -1186,6 +1269,93 @@ function updateEditViewButtons() {
   });
 }
 
+function addNewQuestion() {
+  const bank = DB.banks.find(x => x.id === editingBankId);
+  if (!bank) return;
+  collectEditDOMToBank();
+
+  let newId;
+  do {
+    newId = 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  } while (bank.questions.some(q => q.id === newId) || (bank.progress && bank.progress[newId]));
+
+  const chapter = (currentEditFilter.chapter !== 'all') ? currentEditFilter.chapter : '未分类';
+  const newQ = {
+    id: newId,
+    type: 'single',
+    stem: '',
+    options: [
+      { key: 'A', text: '' },
+      { key: 'B', text: '' },
+      { key: 'C', text: '' },
+      { key: 'D', text: '' }
+    ],
+    answer: [],
+    explanation: '',
+    source: 'original',
+    chapter: chapter,
+    difficulty: 0
+  };
+  bank.questions.push(newQ);
+  markBankDirty(editingBankId);
+  saveLocalData();
+
+  const chapterSelect = document.getElementById('edit-filter-chapter');
+  const chapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
+  const curVal = chapterSelect.value;
+  chapterSelect.innerHTML = '<option value="all">全部章节</option>' + chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('');
+  if (curVal === 'all' || chapters.includes(curVal)) chapterSelect.value = curVal;
+  else { chapterSelect.value = 'all'; currentEditFilter.chapter = 'all'; }
+
+  document.getElementById('edit-filter-num').value = '';
+
+  let displayQuestions = bank.questions.map((q, idx) => ({ q, originalIndex: idx }));
+  if (currentEditFilter.chapter !== 'all') {
+    displayQuestions = displayQuestions.filter(item => (item.q.chapter || '未分类') === currentEditFilter.chapter);
+  }
+  const newPos = displayQuestions.findIndex(item => item.originalIndex === bank.questions.length - 1);
+
+  EDIT_STATE.view = 'single';
+  EDIT_STATE.singleIndex = newPos >= 0 ? newPos : 0;
+  EDIT_STATE.locateIndex = null;
+
+  renderEditQuestionsList();
+  window.scrollTo(0, 0);
+  toast('已新增第 ' + bank.questions.length + ' 题，请编辑后保存');
+}
+
+function deleteEditQuestion(originalIndex) {
+  const bank = DB.banks.find(x => x.id === editingBankId);
+  if (!bank) return;
+  const targetQ = bank.questions[originalIndex];
+  if (!targetQ) return;
+  if (!confirm(`确定删除第 ${originalIndex + 1} 题？该题的做题记录也会被清除。`)) return;
+  collectEditDOMToBank();
+  bank.questions.splice(originalIndex, 1);
+  if (bank.progress && bank.progress[targetQ.id]) {
+    delete bank.progress[targetQ.id];
+  }
+  markBankDirty(editingBankId);
+  saveLocalData();
+
+  const chapterSelect = document.getElementById('edit-filter-chapter');
+  const chapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
+  const curVal = chapterSelect.value;
+  chapterSelect.innerHTML = '<option value="all">全部章节</option>' + chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('');
+  if (curVal === 'all' || chapters.includes(curVal)) chapterSelect.value = curVal;
+  else { chapterSelect.value = 'all'; currentEditFilter.chapter = 'all'; }
+
+  if (EDIT_STATE.view === 'single') {
+    let displayAfter = bank.questions.map((q, i) => ({ q, i }));
+    if (currentEditFilter.chapter !== 'all') displayAfter = displayAfter.filter(x => (x.q.chapter || '未分类') === currentEditFilter.chapter);
+    if (displayAfter.length === 0) EDIT_STATE.singleIndex = 0;
+    else EDIT_STATE.singleIndex = Math.max(0, Math.min(EDIT_STATE.singleIndex, displayAfter.length - 1));
+  }
+
+  renderEditQuestionsList();
+  toast('已删除题目');
+}
+
 function renderEditQuestionsList() {
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
@@ -1195,7 +1365,11 @@ function renderEditQuestionsList() {
     displayQuestions = displayQuestions.filter(item => (item.q.chapter || '未分类') === currentEditFilter.chapter);
   }
   if (displayQuestions.length === 0) {
-    container.innerHTML = '<p class="muted" style="text-align:center; padding:20px;">没有找到符合条件的题目</p>';
+    if (bank.questions.length === 0) {
+      container.innerHTML = '<div class="empty" style="padding:40px 20px;"><div class="big">📝</div><p><b>还没有题目</b></p><p>点击上方「+ 新增题目」开始创建</p></div>';
+    } else {
+      container.innerHTML = '<p class="muted" style="text-align:center; padding:20px;">没有找到符合条件的题目</p>';
+    }
     updateEditViewButtons();
     return;
   }
@@ -1214,7 +1388,10 @@ function renderEditQuestionsList() {
       optionsHtml = '<p class="muted" style="font-size:12px;">无选项</p>';
     }
     return `<div class="edit-q-card" data-index="${idx}">
-      <div class="edit-q-header"><span>第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}</span></div>
+      <div class="edit-q-header">
+        <span>第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}</span>
+        <button class="btn btn-ghost danger" style="padding:2px 8px;font-size:12px;" onclick="deleteEditQuestion(${idx})">删除</button>
+      </div>
       <label class="edit-label">题干</label>
       <textarea class="edit-input edit-stem" style="height:60px;">${esc(q.stem)}</textarea>
       <label class="edit-label">选项 (如无选项可忽略)</label>
@@ -1262,6 +1439,18 @@ async function saveAllQuestionsEdit() {
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
   const changed = collectEditDOMToBank();
+
+  const emptyStemCount = bank.questions.filter(q => !q.stem || !q.stem.trim()).length;
+  const emptyAnswerCount = bank.questions.filter(q => !q.answer || q.answer.length === 0).length;
+  if (emptyStemCount > 0 || emptyAnswerCount > 0) {
+    const parts = [];
+    if (emptyStemCount > 0) parts.push(`${emptyStemCount} 道题题干为空`);
+    if (emptyAnswerCount > 0) parts.push(`${emptyAnswerCount} 道题未设置答案`);
+    if (!confirm(`检测到：${parts.join('，')}。\n是否继续保存？空题干题不会出现在练习中。`)) {
+      return;
+    }
+  }
+
   if (changed) markBankDirty(editingBankId);
   saveLocalData();
   if (bank.isCloud && CURRENT_USER.role !== 'guest') {
@@ -1523,8 +1712,8 @@ function renderBankList() {
     box.innerHTML = `<div class="empty">
       <div class="big">📖</div>
       <p><b>还没有题库</b></p>
-      <p>${CURRENT_USER.role === 'guest' ? '您未登录，可先导入一套题库体验顺序练习，或登录解锁全部功能。' : '点击右上角「+ 导入题库」开始。'}</p>
-      <p style="margin-top:16px"><button class="btn btn-primary" onclick="goImport()">去导入题库</button></p>
+      <p>${CURRENT_USER.role === 'guest' ? '您未登录，可先创建一套题库体验顺序练习，或登录解锁全部功能。' : '点击右上角「+ 创建题库」开始。'}</p>
+      <p style="margin-top:16px"><button class="btn btn-primary" onclick="openCreateBankModal()">去创建题库</button></p>
     </div>`;
     return;
   }
@@ -1558,6 +1747,9 @@ function renderBankList() {
     const history = bank.examHistory && bank.examHistory.length
       ? `<div class="exam-history">📊 最近模拟考：${bank.examHistory.slice(-3).reverse().map(h => ` <b>${h.rate}%</b> (${h.right}/${h.total})`).join(' · ')}</div>`
       : '';
+    const emptyTip = total === 0
+      ? `<div class="weak-tip" style="background:#f8f9fc;border-color:#d8dcea;color:#5a6478;">📝 该题库还没有题目，点击「编辑题目」进入添加</div>`
+      : '';
     return `<div class="bank-card">
       <div class="bank-name">
         <span>${esc(bank.name)}</span>
@@ -1577,6 +1769,7 @@ function renderBankList() {
         <div class="stat"><b>${due}</b><span>待复习</span></div>
       </div>
       ${history}
+      ${emptyTip}
       ${worst && !isGuest ? `<div class="weak-tip">
         ⚠️ 「${esc(worst.name)}」错题 ${worst.wrong} 道，建议加练
         <button class="btn" onclick="startChapterQuiz('${bid}', decodeURIComponent('${jsStr(worst.name)}'))">去加练</button>
@@ -2036,7 +2229,7 @@ function openScopeDialog(opts){
   const startEl = document.getElementById('scope-start');
   startEl.min = 1;
   startEl.value = (SCOPE.type === 'recall') ? '' : 1;
-  startEl.placeholder = (SCOPE.type === 'recall') ? '留空=从上次进度继续' : '留空/默认从第 1 题';
+  startEl.placeholder = (SCOPE.type === 'recall') ? '留空=从上次背题进度开始' : '留空/默认从第 1 题';
   const durEl = document.getElementById('scope-exam-duration');
   if (durEl) durEl.value = '';
   renderScopeChapters();
@@ -2166,6 +2359,7 @@ function onExamNumInput(v){ let n = parseInt(v); if(isNaN(n)) n = 1; const lo = 
 
 function confirmScope(){
   const bank = DB.banks.find(b => b.id === SCOPE.bankId); if(!bank){ closeScopeDialog(); return; }
+  if (bank.questions.length === 0) { toast('该题库还没有题目，请先到编辑页添加'); closeScopeDialog(); return; }
   const useChapter = SCOPE.scopeMode === 'chapter';
   const useType = SCOPE.scopeMode === 'type';
   if(useChapter && SCOPE.chapters.length === 0){ toast('请至少选择一个章节'); return; }
@@ -2320,6 +2514,7 @@ function startQuiz(bankId, mode, opts){
   else if(mode === 'chapter') list = list.filter(i => (bank.questions[i].chapter||'未分类') === opts.chapterName);
   if(opts.chapters && opts.chapters.length) list = list.filter(i => opts.chapters.includes(bank.questions[i].chapter||'未分类'));
   if(opts.types && opts.types.length) list = list.filter(i => opts.types.includes(bank.questions[i].type));
+  list = list.filter(i => bank.questions[i] && bank.questions[i].stem && bank.questions[i].stem.trim());
   if(list.length === 0){ toast('没有符合条件的题目'); return; }
   if(S.timerId) clearInterval(S.timerId);
   let startPos = (opts.startNum && opts.startNum > 1) ? Math.min(opts.startNum - 1, list.length - 1) : 0;
@@ -2513,6 +2708,7 @@ function startRecall(bankId, opts){
   let list = bank.questions.map((_, i)=>i);
   if(opts.chapters && opts.chapters.length) list = list.filter(i => opts.chapters.includes(bank.questions[i].chapter||'未分类'));
   if(opts.types && opts.types.length) list = list.filter(i => opts.types.includes(bank.questions[i].type));
+  list = list.filter(i => bank.questions[i] && bank.questions[i].stem && bank.questions[i].stem.trim());
   if(list.length === 0){ toast('无题目'); return; }
   let startPos = 0;
   if (opts.startNum && opts.startNum >= 1) {
@@ -2608,6 +2804,7 @@ function startExam(bankId, opts){
   if(!requireAuth('模拟考', isDemo)) return;
   opts = opts || {};
   let pool = bank.questions.map((q, i) => ({ q, i }));
+  pool = pool.filter(x => x.q.stem && x.q.stem.trim());
   if(opts.chapters && opts.chapters.length) pool = pool.filter(x => opts.chapters.includes(x.q.chapter||'未分类'));
   if(opts.types && opts.types.length) pool = pool.filter(x => opts.types.includes(x.q.type));
   if(pool.length < 1){ toast('无可抽题'); return; }
@@ -2886,6 +3083,7 @@ document.addEventListener('keydown', e => {
       closeScopeDialog(); closeSheet(); closeLoginModal(); closePwdModal();
       closeDeleteModal(); closeEditBankModal(); closeDeleteBankModal();
       cancelCloudUploadPrompt();
+      closeCreateBankModal(); closeNewBankModal();
     }
     return;
   }
