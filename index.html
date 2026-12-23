@@ -285,6 +285,7 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
       <button class="btn" id="btn-auth" onclick="handleAuthClick()">登录 / 注册</button>
       <div id="auth-menu" style="display:none; position:absolute; right:0; top:110%; background:#fff; border:1px solid #e6e8f0; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.1); z-index:100; min-width:120px;">
         <div id="menu-change-pwd" style="padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid #f0f2f8;" onclick="openPwdModal()">修改密码</div>
+        <div id="menu-forgot-pwd" style="padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid #f0f2f8;" onclick="openForgotPasswordModal()">忘记密码</div>
         <div id="menu-request-delete" style="padding:10px 16px; cursor:pointer; font-size:14px; color:#ef4444; border-bottom:1px solid #f0f2f8;" onclick="openDeleteModal()">申请注销账号</div>
         <div id="menu-admin" style="padding:10px 16px; cursor:pointer; font-size:14px; color:#4f6ef7; border-bottom:1px solid #f0f2f8; display:none;" onclick="openAdminPanel()">管理员后台</div>
         <div style="padding:10px 16px; cursor:pointer; font-size:14px;" onclick="doLogout()">退出登录</div>
@@ -357,8 +358,8 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <div class="card">
       <h2>🔑 待发送验证码队列</h2>
       <table class="report-table" id="admin-verify-table">
-        <thead><tr><th>邮箱</th><th>验证码</th><th>申请时间</th><th>操作</th></tr></thead>
-        <tbody id="admin-verify-tbody"><tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr></tbody>
+        <thead><tr><th>邮箱</th><th>验证码</th><th>类型</th><th>申请时间</th><th>操作</th></tr></thead>
+        <tbody id="admin-verify-tbody"><tr><td colspan="5" class="muted" style="text-align:center">加载中...</td></tr></tbody>
       </table>
     </div>
     <div class="card">
@@ -583,7 +584,6 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
   <div class="modal-box">
     <div class="modal-title" style="text-align:center;padding-top:24px">修改密码</div>
     <div class="modal-body" style="padding:20px 24px">
-      <div style="text-align:right;margin-bottom:8px;"><span onclick="openForgotPasswordModal()" style="color:#4f6ef7;cursor:pointer;font-size:13px;">忘记密码？</span></div>
       <input type="password" id="old-pass" class="login-input" placeholder="请输入旧密码">
       <input type="password" id="new-pass" class="login-input" placeholder="请输入新密码">
       <p class="muted" style="font-size:12px;margin-top:-8px;margin-bottom:12px;color:#ef4444">* 密码需至少6位，且包含字母和数字</p>
@@ -678,6 +678,34 @@ input[type=file]::file-selector-button{border:1px solid #e6e8f0;background:#fff;
     <div class="modal-footer">
       <button class="btn" onclick="closeNewBankModal()">取消</button>
       <button class="btn btn-primary" onclick="confirmCreateEmptyBank()">创建并开始出题</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="add-question-modal">
+  <div class="modal-box">
+    <div class="modal-title" style="text-align:center;padding-top:24px">新增题目</div>
+    <div class="modal-body" style="padding:20px 24px">
+      <label class="edit-label">题型</label>
+      <select id="add-q-type" class="login-input">
+        <option value="single">单选题</option>
+        <option value="multiple">多选题</option>
+        <option value="judge">判断题</option>
+        <option value="fill">填空题</option>
+        <option value="essay">简答题</option>
+      </select>
+      <label class="edit-label">章节</label>
+      <select id="add-q-chapter-select" class="login-input" onchange="onAddQChapterChange()">
+        <option value="">未分类</option>
+      </select>
+      <input type="text" id="add-q-chapter-new" class="login-input" placeholder="输入新章节名" style="display:none;">
+      <label class="edit-label">插入位置（留空=追加到末尾；输入数字 N=插入为整个题库的第 N 题，原第 N 题及之后后移）</label>
+      <input type="number" id="add-q-pos" class="login-input" min="1" placeholder="留空=末尾">
+      <div id="add-q-msg" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeAddQuestionModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmAddQuestion()">添加</button>
     </div>
   </div>
 </div>
@@ -905,6 +933,7 @@ function updateUIByRole() {
   const cloudBtn = document.getElementById('btn-cloud-manage');
   if (cloudBtn) cloudBtn.style.display = 'none';
   document.getElementById('menu-change-pwd').style.display = isGuest ? 'none' : 'block';
+  document.getElementById('menu-forgot-pwd').style.display = isGuest ? 'none' : 'block';
   document.getElementById('menu-request-delete').style.display = isGuest ? 'none' : (isAdmin ? 'none' : 'block');
   document.getElementById('menu-admin').style.display = isAdmin ? 'block' : 'none';
   renderBankList();
@@ -1083,6 +1112,7 @@ async function submitNewPassword() {
 }
 
 function openForgotPasswordModal() {
+  document.getElementById('auth-menu').style.display = 'none';
   closeLoginModal();
   closePwdModal();
   document.getElementById('forgot-email').value = '';
@@ -1326,26 +1356,40 @@ function collectEditDOMToBank() {
     const idx = parseInt(card.dataset.index);
     const q = bank.questions[idx];
     if (!q) return;
-    const before = JSON.stringify({ type: q.type, stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation });
-    const typeEl = card.querySelector('.edit-type');
-    if (typeEl) {
-      const newType = typeEl.value;
-      if (newType && newType !== q.type) q.type = newType;
-    }
+    const before = JSON.stringify({ stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation, chapter: q.chapter });
+
     const stemEl = card.querySelector('.edit-stem');
     if (stemEl) q.stem = stemEl.value.trim();
-    const optInputs = card.querySelectorAll('.edit-opt');
-    if (optInputs.length > 0) {
-      q.options = Array.from(optInputs).map(inp => ({ key: inp.dataset.key, text: inp.value.trim() }));
-    }
-    const ansEl = card.querySelector('.edit-answer');
-    if (ansEl) {
-      const ansStr = ansEl.value.trim();
-      q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
-    }
+    const chapterEl = card.querySelector('.edit-chapter');
+    if (chapterEl) q.chapter = chapterEl.value.trim();
     const expEl = card.querySelector('.edit-exp');
     if (expEl) q.explanation = expEl.value.trim();
-    const after = JSON.stringify({ type: q.type, stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation });
+
+    if (q.type === 'single' || q.type === 'multiple') {
+      const optInputs = card.querySelectorAll('.edit-opt');
+      if (optInputs.length > 0) {
+        q.options = Array.from(optInputs).map(inp => ({ key: inp.dataset.key, text: inp.value.trim() }));
+      } else {
+        q.options = [];
+      }
+    }
+
+    const ansEl = card.querySelector('.edit-answer');
+    if (ansEl) {
+      const ansStr = (ansEl.value || '').trim();
+      if (q.type === 'essay') {
+        q.answer = ansStr ? [ansStr] : [];
+      } else if (q.type === 'judge') {
+        const v = ansStr.toUpperCase();
+        q.answer = (v === 'A' || v === 'B') ? [v] : ['A'];
+      } else if (q.type === 'fill') {
+        q.answer = ansStr ? ansStr.split(/[,，]+/).map(s => s.trim()).filter(Boolean) : [];
+      } else {
+        q.answer = ansStr ? ansStr.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean) : [];
+      }
+    }
+
+    const after = JSON.stringify({ stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation, chapter: q.chapter });
     if (before !== after) { changed = true; if (q.source === 'ai') q.source = 'original'; }
   });
   if (changed) { markBankDirty(editingBankId); saveLocalData(); }
@@ -1404,42 +1448,110 @@ function updateEditViewButtons() {
 }
 
 function addNewQuestion() {
+  collectEditDOMToBank();
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
-  collectEditDOMToBank();
+
+  const chapterSelect = document.getElementById('add-q-chapter-select');
+  const chapters = [...new Set(bank.questions.map(q => q.chapter).filter(Boolean))];
+  chapterSelect.innerHTML = '<option value="">未分类</option>' +
+    chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('') +
+    '<option value="__new__">+ 新建章节...</option>';
+
+  if (currentEditFilter.chapter !== 'all' && chapters.includes(currentEditFilter.chapter)) {
+    chapterSelect.value = currentEditFilter.chapter;
+  } else {
+    chapterSelect.value = '';
+  }
+
+  document.getElementById('add-q-type').value = 'single';
+  document.getElementById('add-q-chapter-new').value = '';
+  document.getElementById('add-q-chapter-new').style.display = 'none';
+  document.getElementById('add-q-pos').value = '';
+  document.getElementById('add-q-msg').textContent = '';
+  document.getElementById('add-question-modal').classList.add('show');
+}
+
+function onAddQChapterChange() {
+  const sel = document.getElementById('add-q-chapter-select');
+  const newInput = document.getElementById('add-q-chapter-new');
+  if (sel.value === '__new__') {
+    newInput.style.display = 'block';
+    newInput.focus();
+  } else {
+    newInput.style.display = 'none';
+    newInput.value = '';
+  }
+}
+
+function closeAddQuestionModal() {
+  document.getElementById('add-question-modal').classList.remove('show');
+}
+
+function confirmAddQuestion() {
+  const bank = DB.banks.find(x => x.id === editingBankId);
+  if (!bank) return;
+  const msgEl = document.getElementById('add-q-msg');
+
+  const type = document.getElementById('add-q-type').value;
+  const chapterSel = document.getElementById('add-q-chapter-select').value;
+  let chapter;
+  if (chapterSel === '__new__') {
+    chapter = document.getElementById('add-q-chapter-new').value.trim();
+    if (!chapter) { msgEl.textContent = '请输入新章节名'; return; }
+  } else {
+    chapter = chapterSel || '未分类';
+  }
+
+  const posVal = document.getElementById('add-q-pos').value.trim();
+  let insertIndex;
+  if (!posVal) {
+    insertIndex = bank.questions.length;
+  } else {
+    const n = parseInt(posVal);
+    if (isNaN(n) || n < 1) { msgEl.textContent = '插入位置必须为正整数或留空'; return; }
+    insertIndex = Math.min(n - 1, bank.questions.length);
+  }
 
   let newId;
   do {
     newId = 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
   } while (bank.questions.some(q => q.id === newId) || (bank.progress && bank.progress[newId]));
 
-  const chapter = (currentEditFilter.chapter !== 'all') ? currentEditFilter.chapter : '未分类';
   const newQ = {
     id: newId,
-    type: 'single',
+    type,
     stem: '',
-    options: [
+    options: [],
+    answer: [],
+    explanation: '',
+    source: 'original',
+    chapter,
+    difficulty: 0
+  };
+  if (type === 'single' || type === 'multiple') {
+    newQ.options = [
       { key: 'A', text: '' },
       { key: 'B', text: '' },
       { key: 'C', text: '' },
       { key: 'D', text: '' }
-    ],
-    answer: [],
-    explanation: '',
-    source: 'original',
-    chapter: chapter,
-    difficulty: 0
-  };
-  bank.questions.push(newQ);
+    ];
+  } else if (type === 'judge') {
+    newQ.options = [{ key: 'A', text: '正确' }, { key: 'B', text: '错误' }];
+    newQ.answer = ['A'];
+  }
+
+  bank.questions.splice(insertIndex, 0, newQ);
   markBankDirty(editingBankId);
   saveLocalData();
+  closeAddQuestionModal();
 
-  const chapterSelect = document.getElementById('edit-filter-chapter');
-  const chapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
-  const curVal = chapterSelect.value;
-  chapterSelect.innerHTML = '<option value="all">全部章节</option>' + chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('');
-  if (curVal === 'all' || chapters.includes(curVal)) chapterSelect.value = curVal;
-  else { chapterSelect.value = 'all'; currentEditFilter.chapter = 'all'; }
+  const cs = document.getElementById('edit-filter-chapter');
+  const allChapters = [...new Set(bank.questions.map(q => q.chapter || '未分类'))];
+  const curVal = cs.value;
+  cs.innerHTML = '<option value="all">全部章节</option>' + allChapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('');
+  if (curVal === 'all' || allChapters.includes(curVal)) cs.value = curVal;
+  else { cs.value = 'all'; currentEditFilter.chapter = 'all'; }
 
   document.getElementById('edit-filter-num').value = '';
 
@@ -1447,7 +1559,7 @@ function addNewQuestion() {
   if (currentEditFilter.chapter !== 'all') {
     displayQuestions = displayQuestions.filter(item => (item.q.chapter || '未分类') === currentEditFilter.chapter);
   }
-  const newPos = displayQuestions.findIndex(item => item.originalIndex === bank.questions.length - 1);
+  const newPos = displayQuestions.findIndex(item => item.originalIndex === insertIndex);
 
   EDIT_STATE.view = 'single';
   EDIT_STATE.singleIndex = newPos >= 0 ? newPos : 0;
@@ -1455,7 +1567,7 @@ function addNewQuestion() {
 
   renderEditQuestionsList();
   window.scrollTo(0, 0);
-  toast('已新增第 ' + bank.questions.length + ' 题，请编辑后保存');
+  toast('已新增第 ' + (insertIndex + 1) + ' 题');
 }
 
 function deleteEditQuestion(originalIndex) {
@@ -1490,19 +1602,64 @@ function deleteEditQuestion(originalIndex) {
   toast('已删除题目');
 }
 
-function renderEditOptionsHtml(idx, options) {
-  if (!options || options.length === 0) return '<p class="muted" style="font-size:12px;">无选项</p>';
-  return options.map(o => `
-    <div class="edit-opt-row">
-      <span style="font-weight:bold; width:20px;">${o.key}</span>
-      <input type="text" class="edit-input edit-opt" data-key="${o.key}" value="${esc(o.text)}">
-      <button type="button" class="btn btn-ghost danger" style="padding:2px 6px;font-size:12px;" onclick="deleteEditOption(${idx}, '${o.key}')">×</button>
-    </div>
-  `).join('');
+function renderEditCard(idx, q) {
+  const typeOpts = ['single','multiple','judge','fill','essay'].map(t =>
+    `<option value="${t}" ${q.type===t?'selected':''}>${TYPE_LABEL[t]}</option>`
+  ).join('');
+
+  let body = `<div class="edit-q-header">
+    <span>第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}</span>
+    <button class="btn btn-ghost danger" style="padding:2px 8px;font-size:12px;" onclick="deleteEditQuestion(${idx})">删除</button>
+  </div>`;
+
+  body += `<label class="edit-label">题型</label>
+    <select class="edit-input edit-type" onchange="onEditTypeChange(${idx})">${typeOpts}</select>`;
+
+  body += `<label class="edit-label">章节</label>
+    <input type="text" class="edit-input edit-chapter" value="${esc(q.chapter || '')}" placeholder="如 第1章 概述，留空为未分类">`;
+
+  body += `<label class="edit-label">题干</label>
+    <textarea class="edit-input edit-stem" style="height:60px;">${esc(q.stem)}</textarea>`;
+
+  if (q.type === 'single' || q.type === 'multiple') {
+    const optsHtml = (q.options && q.options.length) ? q.options.map(o =>
+      `<div class="edit-opt-row">
+        <span style="font-weight:bold; width:20px;">${o.key}</span>
+        <input type="text" class="edit-input edit-opt" data-key="${o.key}" value="${esc(o.text)}">
+        <button type="button" class="btn btn-ghost danger" style="padding:2px 6px;font-size:12px;" onclick="deleteEditOption(${idx}, '${o.key}')">×</button>
+      </div>`
+    ).join('') : '<p class="muted" style="font-size:12px;">点击下方按钮添加选项</p>';
+    body += `<label class="edit-label">选项 <button type="button" class="btn" style="padding:2px 8px;font-size:12px;margin-left:6px;" onclick="addEditOption(${idx})">+ 添加选项</button></label>
+      <div class="edit-options">${optsHtml}</div>
+      <label class="edit-label">正确答案（${q.type==='multiple'?'多选，逗号分隔如 A,C':'单选，如 A'}）</label>
+      <input type="text" class="edit-input edit-answer" value="${esc((q.answer||[]).join(','))}">`;
+  } else if (q.type === 'judge') {
+    const cur = (q.answer && q.answer.length) ? String(q.answer[0]).toUpperCase() : 'A';
+    body += `<label class="edit-label">判断题选项（固定 A. 正确 / B. 错误）</label>
+      <div class="edit-options">
+        <div class="edit-opt-row"><span style="font-weight:bold;width:20px;">A</span><span class="muted">正确</span></div>
+        <div class="edit-opt-row"><span style="font-weight:bold;width:20px;">B</span><span class="muted">错误</span></div>
+      </div>
+      <label class="edit-label">正确答案</label>
+      <select class="edit-input edit-answer">
+        <option value="A" ${cur==='A'?'selected':''}>A - 正确</option>
+        <option value="B" ${cur==='B'?'selected':''}>B - 错误</option>
+      </select>`;
+  } else if (q.type === 'fill') {
+    body += `<label class="edit-label">正确答案（多个空用逗号分隔，如：2,π/2）</label>
+      <input type="text" class="edit-input edit-answer" value="${esc((q.answer||[]).join(','))}">`;
+  } else if (q.type === 'essay') {
+    body += `<label class="edit-label">参考答案</label>
+      <textarea class="edit-input edit-answer" style="height:100px;">${esc((q.answer||[]).join('\n'))}</textarea>`;
+  }
+
+  body += `<label class="edit-label">解析</label>
+    <textarea class="edit-input edit-exp" style="height:60px;">${esc(q.explanation || '')}</textarea>`;
+
+  return `<div class="edit-q-card" data-index="${idx}">${body}</div>`;
 }
 
 function onEditTypeChange(idx) {
-  collectEditDOMToBank();
   const bank = DB.banks.find(x => x.id === editingBankId);
   if (!bank) return;
   const q = bank.questions[idx];
@@ -1512,27 +1669,25 @@ function onEditTypeChange(idx) {
   const typeEl = card.querySelector('.edit-type');
   if (!typeEl) return;
   const newType = typeEl.value;
-  if (q.type === newType) return;
-  q.type = newType;
+  const oldType = q.type;
+  if (oldType === newType) return;
 
-  const optsWrap = card.querySelector('.edit-options-wrap');
-  const optsBox = card.querySelector('.edit-options');
-  const ansEl = card.querySelector('.edit-answer');
-  const headerEl = card.querySelector('.edit-q-header span');
-  if (headerEl) headerEl.textContent = `第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}`;
+  const stemEl = card.querySelector('.edit-stem');
+  if (stemEl) q.stem = stemEl.value.trim();
+  const chapterEl = card.querySelector('.edit-chapter');
+  if (chapterEl) q.chapter = chapterEl.value.trim();
+  const expEl = card.querySelector('.edit-exp');
+  if (expEl) q.explanation = expEl.value.trim();
+
+  q.type = newType;
 
   if (newType === 'judge') {
     q.options = [{ key: 'A', text: '正确' }, { key: 'B', text: '错误' }];
-    let firstAns = (q.answer && q.answer.length) ? String(q.answer[0]).toUpperCase() : 'A';
-    if (firstAns !== 'A' && firstAns !== 'B') firstAns = 'A';
-    q.answer = [firstAns];
-    if (optsWrap) optsWrap.style.display = 'block';
-    if (optsBox) optsBox.innerHTML = renderEditOptionsHtml(idx, q.options);
-    if (ansEl) ansEl.value = q.answer.join(',');
+    const cur = (q.answer && q.answer.length) ? String(q.answer[0]).toUpperCase() : 'A';
+    q.answer = (cur === 'A' || cur === 'B') ? [cur] : ['A'];
   } else if (newType === 'fill' || newType === 'essay') {
     q.options = [];
-    if (optsWrap) optsWrap.style.display = 'none';
-    if (optsBox) optsBox.innerHTML = '';
+    q.answer = [];
   } else if (newType === 'single' || newType === 'multiple') {
     if (!q.options || q.options.length < 2) {
       q.options = [
@@ -1542,16 +1697,17 @@ function onEditTypeChange(idx) {
         { key: 'D', text: '' }
       ];
     }
-    if (newType === 'single' && q.answer && q.answer.length > 1) {
-      q.answer = [String(q.answer[0]).toUpperCase()];
-    }
-    if (optsWrap) optsWrap.style.display = 'block';
-    if (optsBox) optsBox.innerHTML = renderEditOptionsHtml(idx, q.options);
-    if (ansEl) ansEl.value = (q.answer || []).join(',');
+    const validKeys = new Set(q.options.map(o => o.key));
+    q.answer = (q.answer || []).map(k => String(k).toUpperCase()).filter(k => validKeys.has(k));
+    if (newType === 'single' && q.answer.length > 1) q.answer = [q.answer[0]];
   }
 
   markBankDirty(editingBankId);
   saveLocalData();
+
+  const temp = document.createElement('div');
+  temp.innerHTML = renderEditCard(idx, q);
+  if (temp.firstElementChild) card.replaceWith(temp.firstElementChild);
 }
 
 function addEditOption(idx) {
@@ -1560,10 +1716,7 @@ function addEditOption(idx) {
   if (!bank) return;
   const q = bank.questions[idx];
   if (!q) return;
-  if (q.type !== 'single' && q.type !== 'multiple') {
-    toast('仅单选题/多选题可以添加选项');
-    return;
-  }
+  if (q.type !== 'single' && q.type !== 'multiple') { toast('仅单选题/多选题可添加选项'); return; }
   if (!q.options) q.options = [];
   if (q.options.length >= 26) { toast('选项数量已达上限'); return; }
   const used = new Set(q.options.map(o => o.key));
@@ -1578,8 +1731,9 @@ function addEditOption(idx) {
   saveLocalData();
   const card = document.querySelector(`.edit-q-card[data-index="${idx}"]`);
   if (card) {
-    const optsBox = card.querySelector('.edit-options');
-    if (optsBox) optsBox.innerHTML = renderEditOptionsHtml(idx, q.options);
+    const temp = document.createElement('div');
+    temp.innerHTML = renderEditCard(idx, q);
+    if (temp.firstElementChild) card.replaceWith(temp.firstElementChild);
   }
 }
 
@@ -1598,10 +1752,9 @@ function deleteEditOption(idx, key) {
   saveLocalData();
   const card = document.querySelector(`.edit-q-card[data-index="${idx}"]`);
   if (card) {
-    const optsBox = card.querySelector('.edit-options');
-    if (optsBox) optsBox.innerHTML = renderEditOptionsHtml(idx, q.options);
-    const ansEl = card.querySelector('.edit-answer');
-    if (ansEl) ansEl.value = (q.answer || []).join(',');
+    const temp = document.createElement('div');
+    temp.innerHTML = renderEditCard(idx, q);
+    if (temp.firstElementChild) card.replaceWith(temp.firstElementChild);
   }
 }
 
@@ -1622,59 +1775,18 @@ function renderEditQuestionsList() {
     updateEditViewButtons();
     return;
   }
-  const renderCard = (item) => {
-    const q = item.q;
-    const idx = item.originalIndex;
-    const showOptions = q.type === 'single' || q.type === 'multiple' || q.type === 'judge';
-    let optionsHtml = '';
-    if (showOptions && q.options && q.options.length > 0) {
-      optionsHtml = q.options.map(o => `
-        <div class="edit-opt-row">
-          <span style="font-weight:bold; width:20px;">${o.key}</span>
-          <input type="text" class="edit-input edit-opt" data-key="${o.key}" value="${esc(o.text)}">
-          <button type="button" class="btn btn-ghost danger" style="padding:2px 6px;font-size:12px;" onclick="deleteEditOption(${idx}, '${o.key}')">×</button>
-        </div>
-      `).join('');
-    } else if (showOptions) {
-      optionsHtml = '<p class="muted" style="font-size:12px;">无选项</p>';
-    }
-    return `<div class="edit-q-card" data-index="${idx}">
-      <div class="edit-q-header">
-        <span>第 ${idx + 1} 题 · ${TYPE_LABEL[q.type] || '题目'}</span>
-        <button class="btn btn-ghost danger" style="padding:2px 8px;font-size:12px;" onclick="deleteEditQuestion(${idx})">删除</button>
-      </div>
-      <label class="edit-label">题型</label>
-      <select class="edit-input edit-type" style="margin-bottom:4px;" onchange="onEditTypeChange(${idx})">
-        <option value="single" ${q.type==='single'?'selected':''}>单选题</option>
-        <option value="multiple" ${q.type==='multiple'?'selected':''}>多选题</option>
-        <option value="judge" ${q.type==='judge'?'selected':''}>判断题</option>
-        <option value="fill" ${q.type==='fill'?'selected':''}>填空题</option>
-        <option value="essay" ${q.type==='essay'?'selected':''}>简答题</option>
-      </select>
-      <label class="edit-label">题干</label>
-      <textarea class="edit-input edit-stem" style="height:60px;">${esc(q.stem)}</textarea>
-      <div class="edit-options-wrap" style="display:${showOptions?'block':'none'};">
-        <label class="edit-label">选项 <button type="button" class="btn" style="padding:2px 8px;font-size:12px;margin-left:6px;" onclick="addEditOption(${idx})">+ 添加选项</button></label>
-        <div class="edit-options">${optionsHtml}</div>
-      </div>
-      <label class="edit-label">正确答案 (多选逗号分隔，如 A,B${q.type==='essay'?'；简答题请填写参考答案':''})</label>
-      <input type="text" class="edit-input edit-answer" value="${esc((q.answer||[]).join(','))}">
-      <label class="edit-label">解析</label>
-      <textarea class="edit-input edit-exp" style="height:60px;">${esc(q.explanation || '')}</textarea>
-    </div>`;
-  };
   let html = '';
   let scrollTarget = null;
   if (EDIT_STATE.view === 'single') {
     EDIT_STATE.singleIndex = Math.max(0, Math.min(EDIT_STATE.singleIndex, displayQuestions.length - 1));
     const item = displayQuestions[EDIT_STATE.singleIndex];
-    html = renderCard(item) + `<div class="edit-nav">
+    html = renderEditCard(item.originalIndex, item.q) + `<div class="edit-nav">
       <button class="btn" onclick="editSingleMove(-1)" ${EDIT_STATE.singleIndex <= 0 ? 'disabled' : ''}>← 上一题</button>
       <span class="muted">第 ${EDIT_STATE.singleIndex + 1} / ${displayQuestions.length} 题（当前筛选）</span>
       <button class="btn" onclick="editSingleMove(1)" ${EDIT_STATE.singleIndex >= displayQuestions.length - 1 ? 'disabled' : ''}>下一题 →</button>
     </div>`;
   } else {
-    html = displayQuestions.map(item => renderCard(item)).join('');
+    html = displayQuestions.map(item => renderEditCard(item.originalIndex, item.q)).join('');
     if (EDIT_STATE.locateIndex !== null && EDIT_STATE.locateIndex !== undefined) {
       scrollTarget = EDIT_STATE.locateIndex;
     }
@@ -2129,7 +2241,7 @@ async function openAdminPanel() {
   const tbodyVerify = document.getElementById('admin-verify-tbody');
   const tbodyDelete = document.getElementById('admin-delete-tbody');
   tbodyUser.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
-  tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
+  tbodyVerify.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center">加载中...</td></tr>';
   tbodyDelete.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">加载中...</td></tr>';
   fetch('/api/notice').then(r=>r.json()).then(d=>{ if(d.ok) document.getElementById('admin-notice-input').value = d.text || ''; });
   try {
@@ -2144,18 +2256,20 @@ async function openAdminPanel() {
           <td style="color:#16a34a">已注册</td>
           <td>${u.email !== ADMIN_EMAIL ? `<button class="btn btn-ghost danger" onclick="adminDeleteUser('${u.email}', 'direct_delete')">强制删除</button>` : '-'}</td>
         </tr>`).join('');
-      if (!data.verifyQueue || data.verifyQueue.length === 0) tbodyVerify.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center">暂无待发送验证码</td></tr>';
+      if (!data.verifyQueue || data.verifyQueue.length === 0) tbodyVerify.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center">暂无待发送验证码</td></tr>';
       else tbodyVerify.innerHTML = data.verifyQueue.map(q => {
         const t = new Date(q.time);
         const timeStr = `${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
         const rawName = (q.username || '').trim();
         const displayName = (rawName && rawName !== q.email) ? rawName : '同学';
         const purpose = q.purpose || 'register';
-        const purposeTag = purpose === 'reset' ? '<br><span style="color:#b45309;font-size:11px;">重置密码</span>' : '<br><span style="color:#6b7280;font-size:11px;">新注册</span>';
+        const purposeText = purpose === 'reset' ? '重置密码' : '新注册';
+        const purposeColor = purpose === 'reset' ? '#b45309' : '#16a34a';
         return `<tr>
           <td>${esc(q.email)}</td>
           <td style="font-weight:700; color:#4f6ef7; font-size:16px;">${q.code}</td>
-          <td class="muted">${timeStr}${purposeTag}</td>
+          <td style="color:${purposeColor};font-weight:600;">${purposeText}</td>
+          <td class="muted">${timeStr}</td>
           <td>
             <button class="btn btn-ghost" onclick="copyVerifyTemplate(decodeURIComponent('${jsStr(displayName)}'), '${q.code}', '${purpose}')">复制模板</button>
             <button class="btn btn-ghost danger" onclick="adminDeleteVerify('${q.email}')">作废</button>
@@ -2178,12 +2292,12 @@ async function openAdminPanel() {
       }).join('');
     } else {
       tbodyUser.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">拉取失败：${data.error}</td></tr>`;
-      tbodyVerify.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">拉取失败</td></tr>`;
+      tbodyVerify.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;color:#ef4444">拉取失败</td></tr>`;
       tbodyDelete.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">拉取失败</td></tr>`;
     }
   } catch (e) {
     tbodyUser.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>`;
-    tbodyVerify.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>`;
+    tbodyVerify.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>`;
     tbodyDelete.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;color:#ef4444">网络错误</td></tr>`;
   }
 }
@@ -3449,6 +3563,7 @@ document.addEventListener('keydown', e => {
       cancelCloudUploadPrompt();
       closeCreateBankModal(); closeNewBankModal();
       closeForgotPasswordModal();
+      closeAddQuestionModal();
     }
     return;
   }
